@@ -33,7 +33,7 @@ app.add_middleware(
     allow_origins=[
         "http://localhost:5173",
         "http://localhost:5174",
-        "https://deepfashionsarsawa.vercel.app"
+        "sdeye.vercel.app"
     ],
     
 
@@ -49,4 +49,4 @@ app.include_router(admin_router)
 
 @app.get("/")
 def root():
-    return {"message": "Deep Fashion Backend Running"}
+    return {"message": "sd eyecare Backend Running"}
