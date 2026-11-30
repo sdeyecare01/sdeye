@@ -94,7 +94,8 @@ export default function Footer() {
         </div>
 
         <div className="border-t border-white/10 mt-10 pt-6 text-center text-sm text-gray-500">
-          © {new Date().getFullYear()} OptiNest. All rights reserved.
+          © {new Date().getFullYear()} OptiNest. All rights reserved.<br/>
+          Developed by Kunal
         </div>
       </div>
     </footer>
