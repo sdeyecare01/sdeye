@@ -16,7 +16,7 @@ export default function Contact() {
             </p>
 
             <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mt-3">
-              Contact <span className="text-orange-500">OptiNest</span>
+              Contact <span className="text-orange-500">Visiglasses</span>
             </h1>
 
             <p className="text-gray-500 mt-4 max-w-xl mx-auto">
@@ -93,7 +93,7 @@ export default function Contact() {
 
               <a
                 href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(
-                  "Hello OptiNest, I would like to enquire about your eyewear collection."
+                  "Hello Visiglasses, I would like to enquire about your eyewear collection."
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -115,7 +115,7 @@ export default function Contact() {
             </div>
 
             <iframe
-              title="OptiNest Store Location"
+              title="Visiglasses Store Location"
               src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3454.64832894248!2d77.4012545!3d30.01825269999999!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390eef000b7f731f%3A0xfdcbc50422e0e439!2sDeep%20fashion%20sarsawa!5e0!3m2!1sen!2sin!4v1771327490589!5m2!1sen!2sin"
               width="100%"
               height="350"

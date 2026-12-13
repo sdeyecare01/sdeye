@@ -5,7 +5,7 @@ import API from "../services/api";
 const INITIAL_FORM = {
   name: "",
   description: "",
-  brand: "OptiNest",
+  brand: "Visiglasses",
   category: "",
   gender: "",
   price: "",
@@ -140,7 +140,7 @@ export default function AddProduct() {
 
       await API.post(`/${ADMIN_PATH}/add-product`, formData);
 
-      alert("OptiNest product added successfully!");
+      alert("Visiglasses product added successfully!");
 
       setForm(INITIAL_FORM);
       setImages([]);
@@ -170,7 +170,7 @@ export default function AddProduct() {
           </button>
 
           <p className="text-sm font-semibold uppercase tracking-wider text-orange-600">
-            OptiNest Administration
+            Visiglasses Administration
           </p>
 
           <h1 className="mt-1 text-3xl font-bold text-gray-900">
@@ -213,7 +213,7 @@ export default function AddProduct() {
                   value={form.brand}
                   onChange={handleChange}
                   className={inputClass}
-                  placeholder="OptiNest"
+                  placeholder="Visiglasses"
                 />
               </div>
 
@@ -542,7 +542,7 @@ export default function AddProduct() {
             disabled={loading}
             className="w-full rounded-xl bg-orange-600 py-3.5 font-bold text-white transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {loading ? "Uploading Product..." : "Add Product to OptiNest"}
+            {loading ? "Uploading Product..." : "Add Product to Visiglasses"}
           </button>
         </form>
       </div>

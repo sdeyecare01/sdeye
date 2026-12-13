@@ -5,7 +5,7 @@ const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 if (!supabaseUrl || !supabaseKey) {
-  throw new Error("OptiNest Supabase configuration is missing.");
+  throw new Error("Visiglasses Supabase configuration is missing.");
 }
 
 const supabase = createClient(supabaseUrl, supabaseKey);
@@ -26,7 +26,7 @@ export const getProducts = async () => {
     .order("id", { ascending: false });
 
   if (error) {
-    console.error("OptiNest product retrieval error:", error);
+    console.error("Visiglasses product retrieval error:", error);
     throw error;
   }
 
@@ -50,7 +50,7 @@ export const getProductById = async (id) => {
     .single();
 
   if (error) {
-    console.error("OptiNest product retrieval error:", error);
+    console.error("Visiglasses product retrieval error:", error);
     throw error;
   }
 

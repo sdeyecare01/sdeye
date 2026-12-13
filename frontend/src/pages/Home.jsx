@@ -90,7 +90,7 @@ export default function Home() {
     const handleAppInstalled = () => {
       setIsInstalled(true);
       setDeferredPrompt(null);
-      console.log("OptiNest app installed successfully");
+      console.log("Visiglasses app installed successfully");
     };
 
     window.addEventListener("beforeinstallprompt", handleBeforeInstall);
@@ -118,9 +118,9 @@ export default function Home() {
       const choice = await deferredPrompt.userChoice;
 
       if (choice.outcome === "accepted") {
-        console.log("User accepted OptiNest installation");
+        console.log("User accepted Visiglasses installation");
       } else {
-        console.log("User dismissed OptiNest installation");
+        console.log("User dismissed Visiglasses installation");
       }
     } catch (error) {
       console.error("PWA installation error:", error);
@@ -191,7 +191,7 @@ export default function Home() {
                 </div>
                 <div className="mt-4 inline-block bg-white/80 backdrop-blur-sm rounded-full px-6 py-3 shadow-sm">
                   <p className="text-sm font-bold tracking-widest text-gray-800">
-                    OPTINEST COLLECTION
+                    Visiglasses COLLECTION
                   </p>
                 </div>
               </div>
@@ -312,7 +312,7 @@ export default function Home() {
 
             <div className="relative z-10 max-w-xl">
               <p className="text-orange-400 uppercase tracking-[3px] text-xs font-semibold">
-                The OptiNest edit
+                The Visiglasses edit
               </p>
 
               <h2 className="text-3xl md:text-5xl font-bold mt-4 leading-tight">
@@ -420,13 +420,13 @@ export default function Home() {
             <div className="flex items-center gap-3 min-w-0">
               <img
                 src="/icon-192.png"
-                alt="OptiNest"
+                alt="Visiglasses"
                 className="w-12 h-12 rounded-xl object-cover"
               />
 
               <div className="min-w-0">
                 <p className="text-sm font-bold text-gray-900">
-                  Install OptiNest
+                  Install Visiglasses
                 </p>
                 <p className="text-xs text-gray-500">
                   Add to your home screen for easy shopping.

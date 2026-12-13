@@ -144,7 +144,7 @@ export default function AdminDashboard() {
 
               <div>
                 <h2 className="text-xl font-bold text-gray-900">
-                  OptiNest
+                  Visiglasses
                 </h2>
                 <p className="text-xs text-gray-500">
                   Admin Panel
@@ -190,7 +190,7 @@ export default function AdminDashboard() {
         <div className="hidden md:block mt-auto pt-10">
           <div className="bg-[#FFF7EC] rounded-2xl p-4">
             <p className="text-sm font-semibold text-gray-800">
-              OptiNest Store
+              Visiglasses Store
             </p>
             <p className="text-xs text-gray-500 mt-1">
               Eyewear product management
@@ -213,7 +213,7 @@ export default function AdminDashboard() {
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
           <div>
             <p className="text-sm text-orange-600 font-semibold">
-              OPTINEST / ADMIN
+              Visiglasses / ADMIN
             </p>
 
             <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mt-1">
@@ -479,7 +479,7 @@ export default function AdminDashboard() {
 
                       <div className="flex-1 min-w-0">
                         <p className="text-xs text-orange-600 font-semibold">
-                          {product.brand || "OPTINEST"}
+                          {product.brand || "Visiglasses"}
                         </p>
 
                         <h3 className="font-bold text-gray-900 mt-1">
@@ -562,7 +562,7 @@ export default function AdminDashboard() {
         </section>
 
         <p className="text-center text-xs text-gray-400 mt-8">
-          OptiNest Admin Panel
+          Visiglasses Admin Panel
         </p>
       </main>
     </div>

@@ -19,7 +19,7 @@ Base.metadata.create_all(bind=engine)
 
 
 # Create FastAPI application
-app = FastAPI(title="OptiNest API")
+app = FastAPI(title="Visiglasses API")
 
 
 # Rate Limiting
@@ -63,6 +63,6 @@ app.include_router(admin_router)
 @app.get("/")
 def root():
     return {
-        "message": "OptiNest Backend Running",
+        "message": "Visiglasses Backend Running",
         "status": "healthy",
     }

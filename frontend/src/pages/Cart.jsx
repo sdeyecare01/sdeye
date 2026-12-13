@@ -50,7 +50,7 @@ export default function Cart() {
   const handleWhatsAppOrder = () => {
     if (cart.length === 0) return;
 
-    let message = "Hello OptiNest,\n\nI would like to order:\n\n";
+    let message = "Hello Visiglasses,\n\nI would like to order:\n\n";
 
     cart.forEach((item, index) => {
       message += `${index + 1}. ${item.name}
@@ -135,7 +135,7 @@ Thank you.`;
 
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-semibold text-orange-600 uppercase">
-                      OPTINEST
+                      Visiglasses
                     </p>
 
                     <h2

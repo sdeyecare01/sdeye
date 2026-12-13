@@ -100,12 +100,16 @@ export default function Navbar() {
 
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2">
-            <span className="w-10 h-10 rounded-xl bg-orange-500 text-white flex items-center justify-center text-2xl font-bold">
-              O
-            </span>
+            <a href="/" className="flex items-center">
+              <img
+                src="/logo.png"
+                alt="Visiglasses"
+                className="h-12 w-auto object-contain"
+              />
+            </a>
 
             <span className="text-xl md:text-2xl font-bold tracking-wide text-gray-900">
-              Opti<span className="text-orange-500">Nest</span>
+              Visi<span className="text-orange-500">glasses</span>
             </span>
           </Link>
 

@@ -51,7 +51,7 @@ export default function ProductCard({ product }) {
 
         <div className="space-y-2 p-3 sm:p-4">
           <p className="text-[10px] font-bold uppercase tracking-wider text-orange-600 sm:text-xs">
-            {product.brand || "OptiNest"}
+            {product.brand || "Visiglasses"}
           </p>
 
           <h3 className="line-clamp-2 min-h-10 text-sm font-semibold text-gray-900 sm:text-base">

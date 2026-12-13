@@ -101,10 +101,10 @@ export default function ProductDetails() {
 
   useEffect(() => {
     if (product) {
-      document.title = `${product.name} | OptiNest`;
+      document.title = `${product.name} | Visiglasses`;
     }
     return () => {
-      document.title = "OptiNest";
+      document.title = "Visiglasses";
     };
   }, [product]);
 
@@ -167,7 +167,7 @@ export default function ProductDetails() {
     }
 
     const message = `
-Hello OptiNest,
+Hello Visiglasses,
 
 I would like to order this eyewear product:
 
@@ -276,7 +276,7 @@ Please share the availability and ordering details.
           <div className="space-y-5">
             <div>
               <p className="text-sm font-semibold uppercase tracking-widest text-orange-600">
-                {product.brand || "OptiNest Collection"}
+                {product.brand || "Visiglasses Collection"}
               </p>
 
               <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mt-2">
@@ -317,7 +317,7 @@ Please share the availability and ordering details.
             )}
 
             <p className="text-gray-600 leading-relaxed whitespace-pre-line">
-              {product.description || "Explore this eyewear style from OptiNest."}
+              {product.description || "Explore this eyewear style from Visiglasses."}
             </p>
 
             <div className="border-t border-b border-gray-200 py-4 space-y-3">
@@ -528,7 +528,7 @@ Please share the availability and ordering details.
                   </div>
                   <div className="p-3">
                     <p className="text-xs text-orange-600 font-semibold">
-                      {item.brand || "OPTINEST"}
+                      {item.brand || "Visiglasses"}
                     </p>
                     <h3 className="font-medium text-gray-900 mt-1 line-clamp-2">
                       {item.name}

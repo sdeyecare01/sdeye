@@ -18,7 +18,7 @@ export default function Terms() {
         <article className="max-w-4xl mx-auto bg-white rounded-2xl border border-[#F0E5D5] p-6 md:p-10">
 
           <p className="text-xs uppercase tracking-[3px] text-orange-600 font-semibold">
-            OptiNest
+            Visiglasses
           </p>
 
           <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mt-3 mb-4">
@@ -27,12 +27,12 @@ export default function Terms() {
 
           <p className="text-gray-500 mb-8">
             Please read these terms before browsing or placing an order
-            through the OptiNest website.
+            through the Visiglasses website.
           </p>
 
           <Section title="1. Acceptance of Terms">
             <p>
-              By accessing or using the OptiNest website, you agree to
+              By accessing or using the Visiglasses website, you agree to
               follow these Terms & Conditions. If you do not agree,
               please discontinue use of the website.
             </p>
@@ -46,7 +46,7 @@ export default function Terms() {
             </p>
             <p>
               Product specifications and availability should be confirmed
-              with OptiNest before an order is finalised.
+              with Visiglasses before an order is finalised.
             </p>
           </Section>
 
@@ -58,7 +58,7 @@ export default function Terms() {
             </p>
             <p>
               The final order details and applicable charges will be
-              confirmed during communication with OptiNest.
+              confirmed during communication with Visiglasses.
             </p>
           </Section>
 
@@ -71,7 +71,7 @@ export default function Terms() {
               Sending an order message does not by itself constitute
               final acceptance of an order. Orders are subject to
               confirmation of product availability, price and other
-              applicable details by OptiNest.
+              applicable details by Visiglasses.
             </p>
           </Section>
 
@@ -130,7 +130,7 @@ export default function Terms() {
 
           <Section title="10. Limitation of Liability">
             <p>
-              To the extent permitted by applicable law, OptiNest is
+              To the extent permitted by applicable law, Visiglasses is
               not responsible for losses arising from temporary website
               unavailability, third-party service interruptions or
               inaccuracies that could not reasonably be prevented.
@@ -139,7 +139,7 @@ export default function Terms() {
 
           <Section title="11. Changes to These Terms">
             <p>
-              OptiNest may update these Terms & Conditions when needed.
+              Visiglasses may update these Terms & Conditions when needed.
               Updated terms will be published on this page.
             </p>
           </Section>

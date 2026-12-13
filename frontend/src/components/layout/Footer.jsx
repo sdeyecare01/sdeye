@@ -11,18 +11,22 @@ export default function Footer() {
           {/* Brand */}
           <div className="lg:col-span-2">
             <Link to="/" className="inline-flex items-center gap-2">
-              <span className="w-10 h-10 rounded-xl bg-orange-500 flex items-center justify-center text-2xl font-bold">
-                O
-              </span>
+              <a href="/" className="flex items-center">
+                <img
+                  src="/logo.png"
+                  alt="Visiglasses"
+                  className="h-12 w-auto object-contain"
+                />
+              </a>
               <span className="text-2xl font-bold">
-                Opti<span className="text-orange-400">Nest</span>
+                Visi<span className="text-orange-400">glasses</span>
               </span>
             </Link>
 
             <p className="text-gray-400 text-sm leading-7 mt-5 max-w-md">
               Discover eyewear that complements your style.
               Explore eyeglasses, sunglasses, power glasses and
-              kids' eyewear at OptiNest.
+              kids' eyewear at Visiglasses.
             </p>
           </div>
 
@@ -94,7 +98,7 @@ export default function Footer() {
         </div>
 
         <div className="border-t border-white/10 mt-10 pt-6 text-center text-sm text-gray-500">
-          © {new Date().getFullYear()} OptiNest. All rights reserved.<br/>
+          © {new Date().getFullYear()} Visiglasses. All rights reserved.<br/>
           Developed by Kunal
         </div>
       </div>

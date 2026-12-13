@@ -18,7 +18,7 @@ export default function Refund() {
         <article className="max-w-4xl mx-auto bg-white rounded-2xl border border-[#F0E5D5] p-6 md:p-10">
 
           <p className="text-xs uppercase tracking-[3px] text-orange-600 font-semibold">
-            OptiNest
+            Visiglasses
           </p>
 
           <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mt-3 mb-4">
@@ -27,7 +27,7 @@ export default function Refund() {
 
           <p className="text-gray-500 mb-8">
             Please review this policy before confirming an eyewear order
-            with OptiNest.
+            with Visiglasses.
           </p>
 
           <Section title="1. Order Confirmation">
@@ -41,7 +41,7 @@ export default function Refund() {
           <Section title="2. Return Requests">
             <p>
               If you receive a product that is damaged, defective or
-              different from the confirmed order, contact OptiNest
+              different from the confirmed order, contact Visiglasses
               through the official customer support channel.
             </p>
             <p>
@@ -81,7 +81,7 @@ export default function Refund() {
               the request.
             </p>
             <p>
-              Please contact OptiNest before sending any product back.
+              Please contact Visiglasses before sending any product back.
               Do not dispatch a return without receiving instructions.
             </p>
           </Section>
@@ -109,7 +109,7 @@ export default function Refund() {
 
           <Section title="8. How to Request Support">
             <p>
-              Contact OptiNest through its official WhatsApp or customer
+              Contact Visiglasses through its official WhatsApp or customer
               support channel. Include your order details, a description
               of the issue and supporting photographs where applicable.
             </p>
@@ -117,7 +117,7 @@ export default function Refund() {
 
           <Section title="9. Policy Updates">
             <p>
-              OptiNest may update this policy when its order and
+              Visiglasses may update this policy when its order and
               customer service procedures change. The latest version
               will be published on this page.
             </p>

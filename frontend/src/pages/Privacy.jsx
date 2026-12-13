@@ -18,7 +18,7 @@ export default function Privacy() {
         <article className="max-w-4xl mx-auto bg-white rounded-2xl border border-[#F0E5D5] p-6 md:p-10">
 
           <p className="text-xs uppercase tracking-[3px] text-orange-600 font-semibold">
-            OptiNest
+            Visiglasses
           </p>
 
           <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mt-3 mb-4">
@@ -26,13 +26,13 @@ export default function Privacy() {
           </h1>
 
           <p className="text-gray-500 mb-8">
-            This Privacy Policy explains how OptiNest handles information
+            This Privacy Policy explains how Visiglasses handles information
             when you visit and use our website.
           </p>
 
           <Section title="1. Information You Provide">
             <p>
-              When you contact OptiNest or place an order through WhatsApp,
+              When you contact Visiglasses or place an order through WhatsApp,
               you may voluntarily share information such as your name,
               phone number, delivery address and product preferences.
             </p>
@@ -74,7 +74,7 @@ export default function Privacy() {
               in your order message is shared with that platform.
             </p>
             <p>
-              OptiNest does not collect card, UPI or banking credentials
+              Visiglasses does not collect card, UPI or banking credentials
               through the website's WhatsApp ordering redirect. Any payment
               arrangements are communicated separately during order
               confirmation.
@@ -129,7 +129,7 @@ export default function Privacy() {
               your browser settings.
             </p>
             <p>
-              For questions about information shared with OptiNest,
+              For questions about information shared with Visiglasses,
               please contact us through our official contact channels.
             </p>
           </Section>

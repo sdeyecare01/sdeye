@@ -203,7 +203,7 @@ export default function EditProduct() {
         formData
       );
 
-      alert("OptiNest product updated successfully!");
+      alert("Visiglasses product updated successfully!");
 
       navigate(`/${ADMIN_PATH}/dashboard`);
     } catch (error) {
@@ -248,7 +248,7 @@ export default function EditProduct() {
           </button>
 
           <p className="text-sm font-semibold uppercase tracking-wider text-orange-600">
-            OptiNest Administration
+            Visiglasses Administration
           </p>
 
           <h1 className="mt-1 text-3xl font-bold text-gray-900">

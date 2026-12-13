@@ -12,7 +12,7 @@ export default function About() {
             </p>
 
             <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mt-4">
-              About <span className="text-orange-500">OptiNest</span>
+              About <span className="text-orange-500">Visiglasses</span>
             </h1>
 
             <p className="text-gray-500 mt-5 max-w-2xl mx-auto leading-relaxed">
@@ -29,7 +29,7 @@ export default function About() {
             </h2>
 
             <p className="text-gray-700 leading-relaxed mt-5 max-w-2xl mx-auto">
-              OptiNest brings together a curated collection of
+              Visiglasses brings together a curated collection of
               eyewear for different styles, preferences and
               everyday needs. From classic eyeglasses to
               statement sunglasses, our collection is designed
@@ -95,7 +95,7 @@ export default function About() {
             </h2>
 
             <p className="text-gray-500 mt-3 leading-relaxed">
-              Explore the OptiNest collection and discover
+              Explore the Visiglasses collection and discover
               eyewear that fits your everyday style.
             </p>
 
