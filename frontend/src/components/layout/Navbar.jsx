@@ -177,7 +177,7 @@ export default function Navbar() {
         {/* Sidebar Header */}
         <div className="flex justify-between items-center p-5 border-b border-[#F0E5D5]">
           <span className="text-xl font-bold tracking-wide">
-            Opti<span className="text-orange-500">Nest</span>
+            Visi<span className="text-orange-500">glasses</span>
           </span>
 
           <button
