@@ -85,47 +85,51 @@ export default function Navbar() {
 
   return (
     <>
-      {/* Main Navbar */}
+      {/* MAIN NAVBAR */}
       <header className="sticky top-0 z-30
-  border-b border-[#DCECF7]
-  bg-[#F2F9FF]/95 backdrop-blur-xl">
-    
-        <div className="max-w-7xl mx-auto px-4 md:px-8 h-[72px] flex items-center justify-between">
+        border-b border-border
+        bg-page/95 backdrop-blur-xl">
 
-          {/* Mobile Menu Button */}
+        <div className="max-w-7xl mx-auto px-4 md:px-8
+          h-[72px] flex items-center justify-between">
+
+          {/* MOBILE MENU BUTTON */}
           <button
             onClick={() => setMenuOpen(true)}
-            className="md:hidden text-2xl text-gray-800"
+            className="md:hidden text-2xl text-brand-navy
+              transition-colors hover:text-brand-teal"
             aria-label="Open menu"
           >
             ☰
           </button>
 
-          {/* Logo */}
+          {/* LOGO */}
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2"
+          >
+            <img
+              src="/logo.png"
+              alt="Visiglasses"
+              className="h-12 w-auto object-contain"
+            />
 
-<Link to="/" className="inline-flex items-center gap-2">
-  <img
-    src="/logo.png"
-    alt="Visiglasses"
-    className="h-12 w-auto object-contain"
-  />
+            <span className="text-2xl font-extrabold
+              text-brand-navy">
+              Visi<span className="text-brand-teal">glasses</span>
+            </span>
+          </Link>
 
-  <span className="text-2xl font-extrabold">
-    Visi<span className="text-[#0876B9]">glasses</span>
-  </span>
-</Link>
-
-
-          {/* Desktop Navigation */}
+          {/* DESKTOP NAVIGATION */}
           <nav className="hidden md:flex items-center gap-7">
             {navigation.map((item) => (
               <Link
                 key={item.label}
                 to={item.path}
-                className={`text-sm font-medium transition ${
+                className={`text-sm font-semibold transition-colors ${
                   isActive(item)
-                    ? "text-orange-600"
-                    : "text-gray-700 hover:text-orange-600"
+                    ? "text-brand-teal"
+                    : "text-text-body hover:text-brand-teal"
                 }`}
               >
                 {item.label}
@@ -133,43 +137,50 @@ export default function Navbar() {
             ))}
           </nav>
 
-          {/* Cart */}
+          {/* CART */}
           <Link
             to="/cart"
-            className="relative flex items-center gap-2 text-gray-800 hover:text-orange-600"
+            className="relative flex items-center gap-2
+              text-brand-navy transition-colors
+              hover:text-brand-teal"
             aria-label="Shopping cart"
           >
             <span className="text-2xl">🛒</span>
 
-            <span className="hidden md:inline text-sm font-medium">
+            <span className="hidden md:inline text-sm font-semibold">
               Cart
             </span>
 
             {cartCount > 0 && (
-              <span className="absolute -top-2 -right-3 min-w-5 h-5 px-1 rounded-full bg-orange-500 text-white text-xs flex items-center justify-center">
+              <span className="absolute -top-2 -right-3
+                min-w-5 h-5 px-1 rounded-full
+                bg-brand-teal text-white text-xs
+                font-bold flex items-center justify-center">
                 {cartCount}
               </span>
             )}
           </Link>
+
         </div>
       </header>
 
-      {/* Blurred Background Overlay */}
+      {/* BLURRED BACKGROUND OVERLAY */}
       {menuOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm md:hidden"
+          className="fixed inset-0 z-40
+            bg-brand-navy/45 backdrop-blur-sm md:hidden"
           onClick={() => setMenuOpen(false)}
           aria-label="Close menu"
         />
       )}
 
-      {/* Mobile Sliding Sidebar */}
+      {/* MOBILE SLIDING SIDEBAR */}
       <aside
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         className={`
           fixed top-0 left-0 h-full w-72 max-w-[85vw]
-          bg-[#FFFDF8] text-gray-800 shadow-2xl
+          bg-page text-text-primary shadow-2xl
           z-50 md:hidden overflow-y-auto
           transform transition-transform duration-500
           ease-[cubic-bezier(0.22,1,0.36,1)]
@@ -177,44 +188,61 @@ export default function Navbar() {
         `}
         aria-hidden={!menuOpen}
       >
-        {/* Sidebar Header */}
-        <div className="flex justify-between items-center p-5 border-b border-[#F0E5D5]">
-          <span className="text-xl font-bold tracking-wide">
-            Visi<span className="text-orange-500">glasses</span>
-          </span>
+
+        {/* SIDEBAR HEADER */}
+        <div className="flex justify-between items-center
+          p-5 border-b border-border">
+
+          <Link to="/" className="flex items-center gap-2">
+            <img
+              src="/logo.png"
+              alt="Visiglasses"
+              className="h-9 w-auto object-contain"
+            />
+
+            <span className="text-xl font-extrabold text-brand-navy">
+              Visi<span className="text-brand-teal">glasses</span>
+            </span>
+          </Link>
 
           <button
             onClick={() => setMenuOpen(false)}
-            className="text-2xl text-gray-700 hover:text-orange-500"
+            className="text-2xl text-text-body
+              transition-colors hover:text-brand-teal"
             aria-label="Close menu"
           >
             ✕
           </button>
         </div>
 
-        {/* Sidebar Links */}
+        {/* SIDEBAR LINKS */}
         <nav className="p-6 space-y-6 text-lg">
+
           {navigation.map((item) => (
             <Link
               key={item.label}
               to={item.path}
               onClick={() => setMenuOpen(false)}
-              className={`flex items-center gap-3 transition ${
-                isActive(item)
-                  ? "text-orange-600 font-semibold"
-                  : "text-gray-700 hover:text-orange-500"
-              }`}
+              className={`flex items-center gap-3
+                transition-colors ${
+                  isActive(item)
+                    ? "text-brand-teal font-bold"
+                    : "text-text-body hover:text-brand-teal"
+                }`}
             >
-              {/* <span>{item.icon}</span> */}
+              <span>{item.icon}</span>
               <span>{item.label}</span>
             </Link>
           ))}
 
-          <div className="border-t border-[#F0E5D5] pt-5 space-y-5">
+          <div className="border-t border-border
+            pt-5 space-y-5">
+
             <Link
               to="/about"
               onClick={() => setMenuOpen(false)}
-              className="block hover:text-orange-500"
+              className="block text-text-body
+                transition-colors hover:text-brand-teal"
             >
               About Us
             </Link>
@@ -222,7 +250,8 @@ export default function Navbar() {
             <Link
               to="/contact"
               onClick={() => setMenuOpen(false)}
-              className="block hover:text-orange-500"
+              className="block text-text-body
+                transition-colors hover:text-brand-teal"
             >
               Contact Us
             </Link>
@@ -230,31 +259,46 @@ export default function Navbar() {
             <Link
               to="/cart"
               onClick={() => setMenuOpen(false)}
-              className="block text-orange-600 font-semibold"
+              className="block text-brand-teal font-bold"
             >
               Shopping Cart ({cartCount})
             </Link>
+
           </div>
         </nav>
       </aside>
 
-      {/* Mobile Bottom Navigation */}
-      <nav className="fixed bottom-0 left-0 right-0 z-30 md:hidden bg-white border-t border-gray-200 shadow-[0_-4px_15px_rgba(0,0,0,0.06)]">
+      {/* MOBILE BOTTOM NAVIGATION */}
+      <nav className="fixed bottom-0 left-0 right-0 z-30
+        md:hidden bg-white/95 backdrop-blur-xl
+        border-t border-border
+        shadow-[0_-4px_15px_rgba(16,44,82,0.08)]
+        pb-[env(safe-area-inset-bottom)]">
+
         <div className="grid grid-cols-5 h-[68px]">
+
           {navigation.map((item) => (
             <Link
               key={item.label}
               to={item.path}
-              className={`flex flex-col items-center justify-center gap-1 ${
-                isActive(item) ? "text-[#0876B9]" : "text-gray-500"
-              }`}
+              className={`flex flex-col items-center
+                justify-center gap-1 transition-colors ${
+                  isActive(item)
+                    ? "text-brand-teal"
+                    : "text-text-secondary hover:text-brand-teal"
+                }`}
             >
-              <span className="text-xl leading-none">{item.icon}</span>
-              <span className="text-[10px] font-medium text-center leading-tight">
+              <span className="text-xl leading-none">
+                {item.icon}
+              </span>
+
+              <span className="text-[10px] font-semibold
+                text-center leading-tight">
                 {item.label}
               </span>
             </Link>
           ))}
+
         </div>
       </nav>
     </>

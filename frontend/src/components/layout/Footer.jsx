@@ -3,105 +3,145 @@ import { Link } from "react-router-dom";
 
 export default function Footer() {
   return (
-    <footer className="bg-[#242424] text-white mt-16 pb-20 md:pb-0">
+    <footer className="bg-brand-navy text-white mt-16 pb-20 md:pb-0">
+
       <div className="max-w-7xl mx-auto px-6 py-12">
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+        <div className="grid grid-cols-1 sm:grid-cols-2
+          lg:grid-cols-4 gap-10">
 
+          {/* BRAND */}
+          <div className="lg:col-span-2">
 
-{/* Brand */}
-<div className="lg:col-span-2">
-  <Link to="/" className="inline-flex items-center gap-2">
-    <img
-      src="/logo.png"
-      alt="Visiglasses"
-      className="h-12 w-auto object-contain"
-    />
+            <Link
+              to="/"
+              className="inline-flex items-center gap-2"
+            >
+              <img
+                src="/logo.png"
+                alt="Visiglasses"
+                className="h-12 w-auto object-contain"
+              />
 
-    <span className="text-2xl font-bold">
-      Visi<span className="text-[#078D9B]">glasses</span>
-    </span>
-  </Link>
+              <span className="text-2xl font-extrabold text-white">
+                Visi<span className="text-brand-cyan">glasses</span>
+              </span>
+            </Link>
 
-  <p className="text-gray-400 text-sm leading-7 mt-5 max-w-md">
-    Discover eyewear that complements your style.
-    Explore eyeglasses, sunglasses, power glasses and
-    kids' eyewear at Visiglasses.
-  </p>
-</div>
+            <p className="text-white/65 text-sm leading-7
+              mt-5 max-w-md">
+              Discover eyewear that complements your style.
+              Explore eyeglasses, sunglasses, power glasses and
+              kids' eyewear at Visiglasses.
+            </p>
 
+          </div>
 
-          {/* Shop */}
+          {/* SHOP */}
           <div>
-            <h3 className="font-semibold text-lg mb-4">
+
+            <h3 className="font-bold text-lg mb-4 text-white">
               Shop Eyewear
             </h3>
 
-            <div className="flex flex-col gap-3 text-sm text-gray-400">
+            <div className="flex flex-col gap-3 text-sm text-white/65">
+
               <Link
                 to="/products?category=Eyeglasses"
-                className="hover:text-orange-400"
+                className="transition-colors hover:text-brand-cyan"
               >
                 Eyeglasses
               </Link>
 
               <Link
                 to="/products?category=Sunglasses"
-                className="hover:text-orange-400"
+                className="transition-colors hover:text-brand-cyan"
               >
                 Sunglasses
               </Link>
 
               <Link
                 to="/products?category=Power Glasses"
-                className="hover:text-orange-400"
+                className="transition-colors hover:text-brand-cyan"
               >
                 Power Glasses
               </Link>
 
               <Link
                 to="/products?category=Kids"
-                className="hover:text-orange-400"
+                className="transition-colors hover:text-brand-cyan"
               >
                 Kids Collection
               </Link>
+
             </div>
           </div>
 
-          {/* Information */}
+          {/* INFORMATION */}
           <div>
-            <h3 className="font-semibold text-lg mb-4">
+
+            <h3 className="font-bold text-lg mb-4 text-white">
               Information
             </h3>
 
-            <div className="flex flex-col gap-3 text-sm text-gray-400">
-              <Link to="/about" className="hover:text-orange-400">
+            <div className="flex flex-col gap-3 text-sm text-white/65">
+
+              <Link
+                to="/about"
+                className="transition-colors hover:text-brand-cyan"
+              >
                 About Us
               </Link>
 
-              <Link to="/contact" className="hover:text-orange-400">
+              <Link
+                to="/contact"
+                className="transition-colors hover:text-brand-cyan"
+              >
                 Contact Us
               </Link>
 
-              <Link to="/privacy" className="hover:text-orange-400">
+              <Link
+                to="/privacy"
+                className="transition-colors hover:text-brand-cyan"
+              >
                 Privacy Policy
               </Link>
 
-              <Link to="/terms" className="hover:text-orange-400">
+              <Link
+                to="/terms"
+                className="transition-colors hover:text-brand-cyan"
+              >
                 Terms & Conditions
               </Link>
 
-              <Link to="/refund" className="hover:text-orange-400">
+              <Link
+                to="/refund"
+                className="transition-colors hover:text-brand-cyan"
+              >
                 Refund Policy
               </Link>
+
             </div>
           </div>
+
         </div>
 
-        <div className="border-t border-white/10 mt-10 pt-6 text-center text-sm text-gray-500">
-          © {new Date().getFullYear()} Visiglasses. All rights reserved.<br/>
-          Developed by Kunal
+        {/* COPYRIGHT */}
+        <div className="border-t border-white/15 mt-10 pt-6
+          text-center text-sm text-white/50">
+
+          © {new Date().getFullYear()} Visiglasses.
+          All rights reserved.
+
+          <p className="mt-2">
+            Developed by{" "}
+            <span className="font-semibold text-brand-cyan">
+              Kunal
+            </span>
+          </p>
+
         </div>
+
       </div>
     </footer>
   );

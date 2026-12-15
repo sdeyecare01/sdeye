@@ -6,9 +6,10 @@ import API from "../services/api";
 const ADMIN_PATH = import.meta.env.VITE_ADMIN_SECRET_PATH;
 
 const inputClass =
-  "w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500";
+  "w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm text-brand-navy outline-none focus:border-brand-teal focus:ring-1 focus:ring-brand-teal";
 
-const labelClass = "mb-1.5 block text-sm font-semibold text-gray-700";
+const labelClass =
+  "mb-1.5 block text-sm font-semibold text-brand-navy";
 
 const splitValues = (value) =>
   value.split(",").map((item) => item.trim()).filter(Boolean);
@@ -17,7 +18,6 @@ const getError = (error) =>
   error.response?.data?.detail || "Something went wrong. Please try again.";
 
 export default function EditProduct() {
-
   const { id } = useParams();
   const navigate = useNavigate();
 
@@ -216,8 +216,8 @@ export default function EditProduct() {
 
   if (fetching) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#FFF9F1]">
-        <p className="font-semibold text-orange-600">
+      <div className="flex min-h-screen items-center justify-center bg-page">
+        <p className="font-semibold text-brand-teal">
           Loading product...
         </p>
       </div>
@@ -226,55 +226,52 @@ export default function EditProduct() {
 
   if (!form) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#FFF9F1]">
-        <p className="text-gray-600">Product could not be loaded.</p>
+      <div className="flex min-h-screen items-center justify-center bg-page">
+        <p className="text-text-secondary">Product could not be loaded.</p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#FFF9F1] p-4 md:p-8">
+    <div className="min-h-screen bg-page p-4 md:p-8">
       <div className="mx-auto max-w-4xl">
 
-        
+        {/* HEADER */}
         <div className="mb-7">
           <button
             type="button"
             onClick={() => navigate(`/${ADMIN_PATH}/dashboard`)}
-            className="mb-6 inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 shadow-sm transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-600"
+            className="mb-6 inline-flex items-center gap-2 rounded-lg border border-border bg-white px-4 py-2.5 text-sm font-semibold text-brand-navy shadow-sm transition hover:border-brand-teal hover:bg-surface-soft hover:text-brand-teal"
           >
             <span className="text-lg">←</span>
             Back to Dashboard
           </button>
 
-          <p className="text-sm font-semibold uppercase tracking-wider text-orange-600">
+          <p className="text-sm font-semibold uppercase tracking-wider text-brand-teal">
             Visiglasses Administration
           </p>
 
-          <h1 className="mt-1 text-3xl font-bold text-gray-900">
+          <h1 className="mt-1 text-3xl font-bold text-brand-navy">
             Edit Eyewear Product
           </h1>
 
-          <p className="mt-2 text-sm text-gray-500">
+          <p className="mt-2 text-sm text-text-secondary">
             Update product information, frame details and images.
           </p>
         </div>
 
-
         <form
           onSubmit={handleSubmit}
-          className="space-y-7 rounded-2xl border border-orange-100 bg-white p-5 shadow-sm md:p-8"
+          className="space-y-7 rounded-2xl border border-border bg-white p-5 shadow-card md:p-8"
         >
-
           {/* BASIC INFORMATION */}
 
           <section>
-            <h2 className="mb-4 text-lg font-bold text-gray-900">
+            <h2 className="mb-4 text-lg font-bold text-brand-navy">
               01. Basic Information
             </h2>
 
             <div className="grid gap-4 md:grid-cols-2">
-
               <div className="md:col-span-2">
                 <label className={labelClass}>Product Name *</label>
                 <input
@@ -341,21 +338,19 @@ export default function EditProduct() {
                   className={inputClass}
                 />
               </div>
-
             </div>
           </section>
 
-          <hr className="border-gray-100" />
+          <hr className="border-border" />
 
           {/* FRAME INFORMATION */}
 
           <section>
-            <h2 className="mb-4 text-lg font-bold text-gray-900">
+            <h2 className="mb-4 text-lg font-bold text-brand-navy">
               02. Frame Information
             </h2>
 
             <div className="grid gap-4 md:grid-cols-2">
-
               <div>
                 <label className={labelClass}>Frame Type</label>
                 <select
@@ -401,6 +396,7 @@ export default function EditProduct() {
                 >
                   <option value="">Select material</option>
                   <option value="Metal">Metal</option>
+                  <option value="Fibre">Fibre</option>
                   <option value="Acetate">Acetate</option>
                   <option value="TR90">TR90</option>
                   <option value="Plastic">Plastic</option>
@@ -429,21 +425,19 @@ export default function EditProduct() {
                   className={inputClass}
                 />
               </div>
-
             </div>
           </section>
 
-          <hr className="border-gray-100" />
+          <hr className="border-border" />
 
           {/* LENS INFORMATION */}
 
           <section>
-            <h2 className="mb-4 text-lg font-bold text-gray-900">
+            <h2 className="mb-4 text-lg font-bold text-brand-navy">
               03. Lens Information
             </h2>
 
             <div className="grid gap-4 md:grid-cols-2">
-
               <div>
                 <label className={labelClass}>Lens Type</label>
                 <select
@@ -473,21 +467,19 @@ export default function EditProduct() {
                   className={inputClass}
                 />
               </div>
-
             </div>
           </section>
 
-          <hr className="border-gray-100" />
+          <hr className="border-border" />
 
           {/* PRICE AND STOCK */}
 
           <section>
-            <h2 className="mb-4 text-lg font-bold text-gray-900">
+            <h2 className="mb-4 text-lg font-bold text-brand-navy">
               04. Pricing & Inventory
             </h2>
 
             <div className="grid gap-4 md:grid-cols-2">
-
               <div>
                 <label className={labelClass}>Selling Price (₹) *</label>
                 <input
@@ -526,20 +518,19 @@ export default function EditProduct() {
                   className={inputClass}
                 />
               </div>
-
             </div>
           </section>
 
-          <hr className="border-gray-100" />
+          <hr className="border-border" />
 
           {/* SPECIFICATIONS */}
 
           <section>
-            <h2 className="mb-2 text-lg font-bold text-gray-900">
+            <h2 className="mb-2 text-lg font-bold text-brand-navy">
               05. Technical Specifications
             </h2>
 
-            <p className="mb-3 text-xs text-gray-500">
+            <p className="mb-3 text-xs text-text-secondary">
               Enter specifications as a valid JSON object.
             </p>
 
@@ -552,33 +543,32 @@ export default function EditProduct() {
             />
           </section>
 
-          <hr className="border-gray-100" />
+          <hr className="border-border" />
 
           {/* EXISTING IMAGES */}
 
           <section>
-            <h2 className="mb-4 text-lg font-bold text-gray-900">
+            <h2 className="mb-4 text-lg font-bold text-brand-navy">
               06. Existing Product Images
             </h2>
 
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
-
               {existingImages.map((image) => (
                 <div
                   key={image.id}
-                  className="overflow-hidden rounded-xl border border-gray-200"
+                  className="overflow-hidden rounded-xl border border-border bg-white"
                 >
                   <img
                     src={image.image_url}
                     alt={form.name}
-                    className="h-32 w-full object-cover"
+                    className="h-32 w-full object-cover bg-surface-muted"
                   />
 
                   <button
                     type="button"
                     disabled={deletingImage === image.id}
                     onClick={() => handleDeleteImage(image.id)}
-                    className="w-full bg-red-50 px-2 py-2 text-xs font-semibold text-red-600 hover:bg-red-100 disabled:opacity-50"
+                    className="w-full bg-red-50 px-2 py-2 text-xs font-semibold text-danger hover:bg-red-100 disabled:opacity-50 transition"
                   >
                     {deletingImage === image.id
                       ? "Deleting..."
@@ -588,18 +578,17 @@ export default function EditProduct() {
               ))}
 
               {existingImages.length === 0 && (
-                <p className="col-span-full text-sm text-gray-400">
+                <p className="col-span-full text-sm text-text-secondary">
                   No existing images.
                 </p>
               )}
-
             </div>
           </section>
 
           {/* NEW IMAGES */}
 
           <section>
-            <h2 className="mb-3 text-lg font-bold text-gray-900">
+            <h2 className="mb-3 text-lg font-bold text-brand-navy">
               07. Add More Images
             </h2>
 
@@ -613,44 +602,44 @@ export default function EditProduct() {
               className={inputClass}
             />
 
-            <p className="mt-2 text-xs text-gray-400">
+            <p className="mt-2 text-xs text-text-secondary">
               JPG, PNG and WEBP. Maximum 5 MB per image.
             </p>
 
             {newImages.length > 0 && (
-              <p className="mt-2 text-sm text-orange-600">
+              <p className="mt-2 text-sm text-brand-teal">
                 {newImages.length} new image(s) selected.
               </p>
             )}
           </section>
 
-          <hr className="border-gray-100" />
+          <hr className="border-border" />
 
           {/* VISIBILITY */}
 
           <section className="space-y-3">
-            <h2 className="text-lg font-bold text-gray-900">
+            <h2 className="text-lg font-bold text-brand-navy">
               08. Product Visibility
             </h2>
 
-            <label className="flex items-center gap-3 text-sm text-gray-700">
+            <label className="flex items-center gap-3 text-sm text-text-body">
               <input
                 type="checkbox"
                 name="is_featured"
                 checked={form.is_featured}
                 onChange={handleChange}
-                className="h-4 w-4 accent-orange-600"
+                className="h-4 w-4 accent-brand-teal"
               />
               Featured Product
             </label>
 
-            <label className="flex items-center gap-3 text-sm text-gray-700">
+            <label className="flex items-center gap-3 text-sm text-text-body">
               <input
                 type="checkbox"
                 name="is_active"
                 checked={form.is_active}
                 onChange={handleChange}
-                className="h-4 w-4 accent-orange-600"
+                className="h-4 w-4 accent-brand-teal"
               />
               Active Product
             </label>
@@ -659,7 +648,7 @@ export default function EditProduct() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-orange-600 py-3.5 font-bold text-white transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="w-full rounded-xl bg-brand-teal py-3.5 font-bold text-white transition hover:bg-brand-blue disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading ? "Updating Product..." : "Save Changes"}
           </button>

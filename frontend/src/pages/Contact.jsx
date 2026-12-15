@@ -1,3 +1,4 @@
+
 import Container from "../components/common/Container";
 
 const PHONE = "+91 8077799516";
@@ -6,20 +7,20 @@ const EMAIL = "sdeyecare@gmail.com";
 
 export default function Contact() {
   return (
-    <main className="min-h-screen bg-[#FFFDF8] py-14 md:py-20">
+    <main className="min-h-screen bg-page py-14 md:py-20">
       <Container>
         <div className="max-w-5xl mx-auto">
 
           <div className="text-center mb-12">
-            <p className="text-orange-600 uppercase tracking-[3px] text-xs font-semibold">
+            <p className="text-brand-teal uppercase tracking-[3px] text-xs font-semibold">
               We're here to help
             </p>
 
-            <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mt-3">
-              Contact <span className="text-orange-500">Visiglasses</span>
+            <h1 className="text-4xl md:text-5xl font-bold text-brand-navy mt-3">
+              Contact <span className="text-brand-teal">Visiglasses</span>
             </h1>
 
-            <p className="text-gray-500 mt-4 max-w-xl mx-auto">
+            <p className="text-text-secondary mt-4 max-w-xl mx-auto">
               Have a question about our eyewear collection?
               Get in touch with us.
             </p>
@@ -27,16 +28,16 @@ export default function Contact() {
 
           <div className="grid md:grid-cols-2 gap-6">
 
-            <div className="bg-white rounded-3xl border border-[#F0E5D5] p-7 md:p-9 space-y-7">
+            <div className="bg-white rounded-3xl border border-border p-7 md:p-9 space-y-7 shadow-card">
 
               <div>
                 <div className="text-3xl mb-3">📞</div>
-                <h2 className="font-semibold text-gray-900">
+                <h2 className="font-semibold text-brand-navy">
                   Phone
                 </h2>
                 <a
                   href={`tel:${PHONE.replace(/\s/g, "")}`}
-                  className="text-gray-600 hover:text-orange-600 mt-1 inline-block"
+                  className="text-text-body hover:text-brand-teal mt-1 inline-block transition"
                 >
                   {PHONE}
                 </a>
@@ -44,12 +45,12 @@ export default function Contact() {
 
               <div>
                 <div className="text-3xl mb-3">✉️</div>
-                <h2 className="font-semibold text-gray-900">
+                <h2 className="font-semibold text-brand-navy">
                   Email
                 </h2>
                 <a
                   href={`mailto:${EMAIL}`}
-                  className="text-gray-600 hover:text-orange-600 mt-1 inline-block break-all"
+                  className="text-text-body hover:text-brand-teal mt-1 inline-block break-all transition"
                 >
                   {EMAIL}
                 </a>
@@ -57,11 +58,11 @@ export default function Contact() {
 
               <div>
                 <div className="text-3xl mb-3">📍</div>
-                <h2 className="font-semibold text-gray-900">
+                <h2 className="font-semibold text-brand-navy">
                   Store Location
                 </h2>
-                <p className="text-gray-600 leading-7 mt-1">
-                  Rehri Road, Tajpura Bus Stand, 
+                <p className="text-text-body leading-7 mt-1">
+                  Rehri Road, Tajpura Bus Stand,
                   <br />
                   Behat Road, Saharanpur
                   <br />
@@ -73,20 +74,20 @@ export default function Contact() {
                 href={`https://wa.me/${WHATSAPP}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block text-center bg-orange-500 hover:bg-orange-600 text-white font-semibold px-6 py-3 rounded-full transition"
+                className="block text-center bg-brand-teal hover:bg-brand-blue text-white font-semibold px-6 py-3 rounded-full transition"
               >
                 Chat with Us on WhatsApp
               </a>
             </div>
 
-            <div className="bg-[#F6EBDD] rounded-3xl p-7 md:p-9 flex flex-col justify-center">
+            <div className="bg-gradient-to-br from-surface-soft to-surface-muted rounded-3xl p-7 md:p-9 flex flex-col justify-center border border-border">
               <div className="text-5xl mb-5">👓</div>
 
-              <h2 className="text-2xl font-bold text-gray-900">
+              <h2 className="text-2xl font-bold text-brand-navy">
                 Need Help Choosing Eyewear?
               </h2>
 
-              <p className="text-gray-600 leading-7 mt-4">
+              <p className="text-text-body leading-7 mt-4">
                 Contact our team for product availability,
                 frame details, colour options and order enquiries.
               </p>
@@ -97,19 +98,19 @@ export default function Contact() {
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-block self-start mt-7 bg-gray-900 hover:bg-gray-800 text-white px-7 py-3 rounded-full font-semibold transition"
+                className="inline-block self-start mt-7 bg-brand-navy hover:bg-brand-blue text-white px-7 py-3 rounded-full font-semibold transition"
               >
                 Send an Enquiry →
               </a>
             </div>
           </div>
 
-          <div className="mt-10 bg-white rounded-3xl overflow-hidden border border-[#F0E5D5]">
+          <div className="mt-10 bg-white rounded-3xl overflow-hidden border border-border shadow-card">
             <div className="p-5">
-              <h2 className="text-xl font-bold text-gray-900">
+              <h2 className="text-xl font-bold text-brand-navy">
                 Find Our Store
               </h2>
-              <p className="text-sm text-gray-500 mt-1">
+              <p className="text-sm text-text-secondary mt-1">
                 Rehri Road, Tajpura Bus Stand, Behat Road, Saharanpur
               </p>
             </div>

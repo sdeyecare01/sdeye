@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import API from "../services/api";
@@ -24,15 +25,15 @@ const INITIAL_FORM = {
 };
 
 const inputClass =
-  "w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500";
+  "w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm text-text-primary outline-none transition focus:border-brand-teal focus:ring-1 focus:ring-brand-teal";
 
-const labelClass = "mb-1.5 block text-sm font-semibold text-gray-700";
+const labelClass =
+  "mb-1.5 block text-sm font-semibold text-text-primary";
 
 const splitValues = (value) =>
   value.split(",").map((item) => item.trim()).filter(Boolean);
 
 export default function AddProduct() {
-
   const navigate = useNavigate();
   const [form, setForm] = useState(INITIAL_FORM);
   const [images, setImages] = useState([]);
@@ -149,7 +150,7 @@ export default function AddProduct() {
 
       alert(
         error.response?.data?.detail ||
-        "Unable to add product. Please check your backend."
+          "Unable to add product. Please check your backend."
       );
     } finally {
       setLoading(false);
@@ -157,39 +158,39 @@ export default function AddProduct() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FFF9F1] p-4 md:p-8">
+    <div className="min-h-screen bg-page p-4 md:p-8">
       <div className="mx-auto max-w-4xl">
         <div className="mb-7">
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="mb-6 inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 shadow-sm transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-600"
+            className="mb-6 inline-flex items-center gap-2 rounded-lg border border-border bg-white px-4 py-2.5 text-sm font-semibold text-brand-navy shadow-sm transition hover:border-brand-teal hover:bg-surface-soft hover:text-brand-teal"
           >
             <span className="text-lg">←</span>
             Back to Dashboard
           </button>
 
-          <p className="text-sm font-semibold uppercase tracking-wider text-orange-600">
+          <p className="text-sm font-semibold uppercase tracking-wider text-brand-teal">
             Visiglasses Administration
           </p>
 
-          <h1 className="mt-1 text-3xl font-bold text-gray-900">
+          <h1 className="mt-1 text-3xl font-bold text-brand-navy">
             Add Eyewear Product
           </h1>
 
-          <p className="mt-2 text-sm text-gray-500">
+          <p className="mt-2 text-sm text-text-secondary">
             Add sunglasses, eyeglasses and other eyewear products.
           </p>
         </div>
 
         <form
           onSubmit={handleSubmit}
-          className="space-y-7 rounded-2xl border border-orange-100 bg-white p-5 shadow-sm md:p-8"
+          className="space-y-7 rounded-2xl border border-border bg-white p-5 shadow-card md:p-8"
         >
           {/* BASIC INFORMATION */}
 
           <section>
-            <h2 className="mb-4 text-lg font-bold text-gray-900">
+            <h2 className="mb-4 text-lg font-bold text-brand-navy">
               01. Basic Information
             </h2>
 
@@ -266,12 +267,12 @@ export default function AddProduct() {
             </div>
           </section>
 
-          <hr className="border-gray-100" />
+          <hr className="border-border" />
 
           {/* FRAME INFORMATION */}
 
           <section>
-            <h2 className="mb-4 text-lg font-bold text-gray-900">
+            <h2 className="mb-4 text-lg font-bold text-brand-navy">
               02. Frame Information
             </h2>
 
@@ -338,7 +339,7 @@ export default function AddProduct() {
                   className={inputClass}
                   placeholder="Black, Brown, Gold"
                 />
-                <p className="mt-1 text-xs text-gray-400">
+                <p className="mt-1 text-xs text-text-secondary">
                   Separate multiple colours with commas.
                 </p>
               </div>
@@ -356,12 +357,12 @@ export default function AddProduct() {
             </div>
           </section>
 
-          <hr className="border-gray-100" />
+          <hr className="border-border" />
 
           {/* LENS INFORMATION */}
 
           <section>
-            <h2 className="mb-4 text-lg font-bold text-gray-900">
+            <h2 className="mb-4 text-lg font-bold text-brand-navy">
               03. Lens Information
             </h2>
 
@@ -398,12 +399,12 @@ export default function AddProduct() {
             </div>
           </section>
 
-          <hr className="border-gray-100" />
+          <hr className="border-border" />
 
           {/* PRICING */}
 
           <section>
-            <h2 className="mb-4 text-lg font-bold text-gray-900">
+            <h2 className="mb-4 text-lg font-bold text-brand-navy">
               04. Pricing & Inventory
             </h2>
 
@@ -449,16 +450,16 @@ export default function AddProduct() {
             </div>
           </section>
 
-          <hr className="border-gray-100" />
+          <hr className="border-border" />
 
           {/* SPECIFICATIONS */}
 
           <section>
-            <h2 className="mb-2 text-lg font-bold text-gray-900">
+            <h2 className="mb-2 text-lg font-bold text-brand-navy">
               05. Technical Specifications
             </h2>
 
-            <p className="mb-3 text-xs text-gray-500">
+            <p className="mb-3 text-xs text-text-secondary">
               Enter specifications as a valid JSON object.
             </p>
 
@@ -471,12 +472,12 @@ export default function AddProduct() {
             />
           </section>
 
-          <hr className="border-gray-100" />
+          <hr className="border-border" />
 
           {/* IMAGES */}
 
           <section>
-            <h2 className="mb-4 text-lg font-bold text-gray-900">
+            <h2 className="mb-4 text-lg font-bold text-brand-navy">
               06. Product Images
             </h2>
 
@@ -497,7 +498,7 @@ export default function AddProduct() {
                 {images.map((image, index) => (
                   <span
                     key={`${image.name}-${index}`}
-                    className="rounded-full bg-orange-50 px-3 py-1 text-xs text-orange-700"
+                    className="rounded-full border border-border bg-surface-soft px-3 py-1 text-xs font-medium text-brand-teal"
                   >
                     {image.name}
                   </span>
@@ -506,33 +507,33 @@ export default function AddProduct() {
             )}
           </section>
 
-          <hr className="border-gray-100" />
+          <hr className="border-border" />
 
           {/* VISIBILITY */}
 
           <section className="space-y-3">
-            <h2 className="text-lg font-bold text-gray-900">
+            <h2 className="text-lg font-bold text-brand-navy">
               07. Product Visibility
             </h2>
 
-            <label className="flex items-center gap-3 text-sm text-gray-700">
+            <label className="flex items-center gap-3 text-sm text-text-body">
               <input
                 type="checkbox"
                 name="is_featured"
                 checked={form.is_featured}
                 onChange={handleChange}
-                className="h-4 w-4 accent-orange-600"
+                className="h-4 w-4 accent-brand-teal"
               />
               Show as featured product
             </label>
 
-            <label className="flex items-center gap-3 text-sm text-gray-700">
+            <label className="flex items-center gap-3 text-sm text-text-body">
               <input
                 type="checkbox"
                 name="is_active"
                 checked={form.is_active}
                 onChange={handleChange}
-                className="h-4 w-4 accent-orange-600"
+                className="h-4 w-4 accent-brand-teal"
               />
               Make product visible in store
             </label>
@@ -541,7 +542,7 @@ export default function AddProduct() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-orange-600 py-3.5 font-bold text-white transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="w-full rounded-xl bg-brand-teal py-3.5 font-bold text-white shadow-sm transition hover:bg-brand-blue hover:shadow-soft disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading ? "Uploading Product..." : "Add Product to Visiglasses"}
           </button>

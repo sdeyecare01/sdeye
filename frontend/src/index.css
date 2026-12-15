@@ -3,10 +3,38 @@
 @tailwind components;
 @tailwind utilities;
 
+/* =====================================
+   VISIGLASSES DESIGN SYSTEM
+===================================== */
+
 :root {
+  /* Brand */
+  --brand-navy: #102C52;
+  --brand-teal: #078D9B;
+  --brand-cyan: #13B9D5;
+  --brand-blue: #0876B9;
+
+  /* Backgrounds */
+  --page-bg: #F2F9FF;
+  --surface: #FFFFFF;
+  --surface-soft: #DDF3FF;
+  --surface-muted: #EAF5FC;
+
+  /* Text */
+  --text-primary: #102C52;
+  --text-secondary: #64748B;
+  --text-body: #334155;
+
+  /* Borders */
+  --border-color: #DCECF7;
+
+  /* Status */
+  --success: #16A36A;
+  --danger: #DC2626;
+
   font-family: Inter, ui-sans-serif, system-ui, sans-serif;
-  color: #102C52;
-  background: #F2F9FF;
+  color: var(--text-primary);
+  background: var(--page-bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
@@ -18,8 +46,8 @@ html {
 body {
   margin: 0;
   min-width: 320px;
-  background: #F2F9FF;
-  color: #334155;
+  background: var(--page-bg);
+  color: var(--text-body);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -52,5 +80,41 @@ button {
   .page-container {
     padding-left: 32px;
     padding-right: 32px;
+  }
+}
+
+/* Common reusable styles */
+@layer components {
+  .vg-page {
+    @apply min-h-screen;
+    background: var(--page-bg);
+  }
+
+  .vg-card {
+    @apply rounded-2xl border shadow-sm;
+    background: var(--surface);
+    border-color: var(--border-color);
+  }
+
+  .vg-heading {
+    color: var(--brand-navy);
+    @apply font-extrabold;
+  }
+
+  .vg-primary-btn {
+    background: var(--brand-teal);
+    color: white;
+    @apply rounded-xl px-5 py-3 font-bold transition;
+  }
+
+  .vg-primary-btn:hover {
+    background: var(--brand-blue);
+  }
+
+  .vg-secondary-btn {
+    background: var(--surface-soft);
+    color: var(--brand-navy);
+    border: 1px solid var(--border-color);
+    @apply rounded-xl px-5 py-3 font-semibold transition;
   }
 }

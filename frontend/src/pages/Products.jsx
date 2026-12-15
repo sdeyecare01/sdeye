@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Container from "../components/common/Container";
@@ -50,23 +51,23 @@ const formatPrice = (value) =>
 
 function FilterSection({ title, options, selected, onChange }) {
   return (
-    <details open className="border-b border-gray-100 py-3">
-      <summary className="flex cursor-pointer list-none items-center justify-between font-semibold text-gray-800">
+    <details open className="border-b border-border py-3">
+      <summary className="flex cursor-pointer list-none items-center justify-between font-semibold text-brand-navy">
         {title}
-        <span className="text-orange-600">⌄</span>
+        <span className="text-brand-teal">⌄</span>
       </summary>
 
       <div className="mt-3 space-y-2">
         {options.map((option) => (
           <label
             key={option}
-            className="flex cursor-pointer items-center gap-2 text-sm text-gray-600 hover:text-orange-600"
+            className="flex cursor-pointer items-center gap-2 text-sm text-text-body hover:text-brand-teal"
           >
             <input
               type="checkbox"
               checked={selected.includes(option)}
               onChange={() => onChange(option)}
-              className="h-4 w-4 accent-orange-600"
+              className="h-4 w-4 accent-brand-teal"
             />
             {option}
           </label>
@@ -303,11 +304,11 @@ export default function Products() {
   const FilterContent = () => (
     <div>
       <div className="mb-4 flex items-center justify-between">
-        <h3 className="text-lg font-bold text-gray-900">Filters</h3>
+        <h3 className="text-lg font-bold text-brand-navy">Filters</h3>
 
         <button
           onClick={clearFilters}
-          className="text-sm font-semibold text-orange-600 hover:text-orange-700"
+          className="text-sm font-semibold text-brand-teal hover:text-brand-blue"
         >
           Clear All
         </button>
@@ -362,12 +363,12 @@ export default function Products() {
         onChange={(v) => toggleFilter("frame_colors", v)}
       />
 
-      <div className="border-b border-gray-100 py-4">
-        <h4 className="mb-3 font-semibold text-gray-800">Price Range</h4>
+      <div className="border-b border-border py-4">
+        <h4 className="mb-3 font-semibold text-brand-navy">Price Range</h4>
 
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label className="mb-1 block text-xs text-gray-500">
+            <label className="mb-1 block text-xs text-text-secondary">
               Minimum (₹)
             </label>
             <input
@@ -376,12 +377,12 @@ export default function Products() {
               value={minPrice}
               onChange={(e) => setMinPrice(e.target.value)}
               placeholder="0"
-              className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none focus:border-orange-500"
+              className="w-full rounded-lg border border-border px-3 py-2 text-sm text-brand-navy outline-none focus:border-brand-teal"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs text-gray-500">
+            <label className="mb-1 block text-xs text-text-secondary">
               Maximum (₹)
             </label>
             <input
@@ -390,7 +391,7 @@ export default function Products() {
               value={maxPrice}
               onChange={(e) => setMaxPrice(e.target.value)}
               placeholder="5000"
-              className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none focus:border-orange-500"
+              className="w-full rounded-lg border border-border px-3 py-2 text-sm text-brand-navy outline-none focus:border-brand-teal"
             />
           </div>
         </div>
@@ -399,28 +400,28 @@ export default function Products() {
   );
 
   return (
-    <section className="min-h-screen bg-[#FFF9F1] pb-24">
+    <section className="min-h-screen bg-page pb-24">
       <Container>
         {/* PAGE HEADER */}
         <div className="pt-7">
           <button
             onClick={() => navigate(-1)}
-            className="mb-4 text-sm font-medium text-gray-500 hover:text-orange-600"
+            className="mb-4 text-sm font-medium text-text-secondary hover:text-brand-teal"
           >
             ← Back
           </button>
 
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-600">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand-teal">
                 Discover your perfect look
               </p>
 
-              <h1 className="mt-1 text-3xl font-bold text-[#242424] md:text-4xl">
+              <h1 className="mt-1 text-3xl font-bold text-brand-navy md:text-4xl">
                 Explore Eyewear
               </h1>
 
-              <p className="mt-2 text-sm text-gray-500">
+              <p className="mt-2 text-sm text-text-secondary">
                 Find frames that match your style and vision.
               </p>
             </div>
@@ -430,7 +431,7 @@ export default function Products() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search glasses, brands, shapes..."
-                className="w-full rounded-full border border-orange-100 bg-white py-3 pl-5 pr-12 text-sm outline-none focus:border-orange-500"
+                className="w-full rounded-full border border-border bg-white py-3 pl-5 pr-12 text-sm text-brand-navy outline-none focus:border-brand-teal"
               />
 
               <span className="absolute right-5 top-1/2 -translate-y-1/2">
@@ -448,8 +449,8 @@ export default function Products() {
               onClick={() => updateCategory(item)}
               className={`rounded-xl border px-3 py-4 text-sm font-semibold transition ${
                 category === item
-                  ? "border-orange-600 bg-orange-600 text-white shadow-md"
-                  : "border-orange-100 bg-white text-gray-700 hover:border-orange-400 hover:text-orange-600"
+                  ? "border-brand-teal bg-brand-teal text-white shadow-md"
+                  : "border-border bg-white text-brand-navy hover:border-brand-teal hover:text-brand-teal"
               }`}
             >
               {item}
@@ -458,13 +459,13 @@ export default function Products() {
         </div>
 
         {/* RESULT TOOLBAR */}
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-b border-orange-100 pb-4">
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
           <div>
-            <h2 className="text-lg font-bold text-gray-900">
+            <h2 className="text-lg font-bold text-brand-navy">
               {category || "All Eyewear"}
             </h2>
 
-            <p className="mt-1 text-xs text-gray-500">
+            <p className="mt-1 text-xs text-text-secondary">
               {filteredProducts.length} products found
             </p>
           </div>
@@ -472,18 +473,18 @@ export default function Products() {
           <div className="flex items-center gap-2">
             <button
               onClick={() => setShowFilters(!showFilters)}
-              className="rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 lg:hidden"
+              className="rounded-lg border border-border bg-white px-4 py-2.5 text-sm font-semibold text-brand-navy lg:hidden"
             >
               ☷ Filters {activeFilterCount > 0 && `(${activeFilterCount})`}
             </button>
 
-            <label className="flex items-center gap-2 text-sm text-gray-600">
+            <label className="flex items-center gap-2 text-sm text-text-body">
               <span className="hidden sm:inline">Sort by:</span>
 
               <select
                 value={sort}
                 onChange={(e) => setSort(e.target.value)}
-                className="rounded-lg border border-gray-200 bg-white px-3 py-2.5 outline-none"
+                className="rounded-lg border border-border bg-white px-3 py-2.5 text-brand-navy outline-none focus:border-brand-teal"
               >
                 <option value="newest">Newest</option>
                 <option value="low">Price: Low to High</option>
@@ -496,12 +497,12 @@ export default function Products() {
 
         {/* MOBILE FILTER PANEL */}
         {showFilters && (
-          <div className="mt-4 rounded-xl border border-orange-100 bg-white p-4 lg:hidden">
+          <div className="mt-4 rounded-xl border border-border bg-white p-4 lg:hidden">
             <FilterContent />
 
             <button
               onClick={() => setShowFilters(false)}
-              className="mt-4 w-full rounded-lg bg-orange-600 py-3 font-semibold text-white"
+              className="mt-4 w-full rounded-lg bg-brand-teal py-3 font-semibold text-white transition hover:bg-brand-blue"
             >
               Show {filteredProducts.length} Products
             </button>
@@ -510,7 +511,7 @@ export default function Products() {
 
         {/* DESKTOP FILTERS + PRODUCTS */}
         <div className="mt-6 grid grid-cols-1 gap-7 lg:grid-cols-[250px_1fr]">
-          <aside className="hidden h-fit rounded-xl border border-orange-100 bg-white p-5 lg:block">
+          <aside className="hidden h-fit rounded-xl border border-border bg-white p-5 lg:block">
             <FilterContent />
           </aside>
 
@@ -520,36 +521,36 @@ export default function Products() {
                 {[1, 2, 3, 4, 5, 6].map((item) => (
                   <div
                     key={item}
-                    className="h-72 animate-pulse rounded-xl bg-orange-100"
+                    className="h-72 animate-pulse rounded-xl bg-surface-soft"
                   />
                 ))}
               </div>
             ) : error ? (
               <div className="rounded-xl bg-white p-10 text-center">
-                <p className="font-semibold text-red-600">{error}</p>
+                <p className="font-semibold text-danger">{error}</p>
 
                 <button
                   onClick={() => window.location.reload()}
-                  className="mt-4 rounded-lg bg-orange-600 px-5 py-2 text-white"
+                  className="mt-4 rounded-lg bg-brand-teal px-5 py-2 text-white transition hover:bg-brand-blue"
                 >
                   Retry
                 </button>
               </div>
             ) : filteredProducts.length === 0 ? (
-              <div className="rounded-xl border border-orange-100 bg-white px-5 py-16 text-center">
+              <div className="rounded-xl border border-border bg-white px-5 py-16 text-center">
                 <div className="text-5xl">👓</div>
 
-                <h3 className="mt-4 text-xl font-bold text-gray-800">
+                <h3 className="mt-4 text-xl font-bold text-brand-navy">
                   No eyewear found
                 </h3>
 
-                <p className="mt-2 text-sm text-gray-500">
+                <p className="mt-2 text-sm text-text-secondary">
                   Try changing your search or filters.
                 </p>
 
                 <button
                   onClick={clearFilters}
-                  className="mt-5 rounded-full bg-orange-600 px-6 py-3 font-semibold text-white"
+                  className="mt-5 rounded-full bg-brand-teal px-6 py-3 font-semibold text-white transition hover:bg-brand-blue"
                 >
                   Clear Filters
                 </button>

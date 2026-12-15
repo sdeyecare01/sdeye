@@ -1,11 +1,12 @@
+
 import Container from "../components/common/Container";
 
 const Section = ({ title, children }) => (
   <section className="mb-8">
-    <h2 className="text-lg md:text-xl font-semibold text-gray-900 mb-3">
+    <h2 className="text-lg md:text-xl font-semibold text-brand-navy mb-3">
       {title}
     </h2>
-    <div className="text-gray-600 leading-7 space-y-3">
+    <div className="text-text-body leading-7 space-y-3">
       {children}
     </div>
   </section>
@@ -13,19 +14,19 @@ const Section = ({ title, children }) => (
 
 export default function Privacy() {
   return (
-    <main className="min-h-screen bg-[#FFFDF8] py-12 md:py-16">
+    <main className="min-h-screen bg-page py-12 md:py-16">
       <Container>
-        <article className="max-w-4xl mx-auto bg-white rounded-2xl border border-[#F0E5D5] p-6 md:p-10">
+        <article className="max-w-4xl mx-auto bg-white rounded-2xl border border-border p-6 md:p-10">
 
-          <p className="text-xs uppercase tracking-[3px] text-orange-600 font-semibold">
+          <p className="text-xs uppercase tracking-[3px] text-brand-teal font-semibold">
             Visiglasses
           </p>
 
-          <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mt-3 mb-4">
+          <h1 className="text-3xl md:text-4xl font-bold text-brand-navy mt-3 mb-4">
             Privacy Policy
           </h1>
 
-          <p className="text-gray-500 mb-8">
+          <p className="text-text-secondary mb-8">
             This Privacy Policy explains how Visiglasses handles information
             when you visit and use our website.
           </p>
@@ -142,7 +143,7 @@ export default function Privacy() {
             </p>
           </Section>
 
-          <div className="border-t border-gray-200 pt-5 mt-10 text-sm text-gray-500">
+          <div className="border-t border-border pt-5 mt-10 text-sm text-text-secondary">
             Last updated: November 2026
           </div>
         </article>

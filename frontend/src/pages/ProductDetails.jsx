@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import Container from "../components/common/Container";
@@ -198,21 +199,21 @@ Please share the availability and ordering details.
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p className="text-gray-500">Loading product...</p>
+      <div className="min-h-screen flex items-center justify-center bg-page">
+        <p className="text-text-secondary">Loading product...</p>
       </div>
     );
   }
 
   if (error || !product) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center gap-4 px-4">
-        <h2 className="text-xl font-semibold text-gray-800">
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 px-4 bg-page">
+        <h2 className="text-xl font-semibold text-brand-navy">
           {error || "Product not found"}
         </h2>
         <button
           onClick={() => navigate("/products")}
-          className="bg-orange-500 text-white px-6 py-3 rounded-full"
+          className="bg-brand-teal hover:bg-brand-blue text-white px-6 py-3 rounded-full transition"
         >
           Browse Eyewear
         </button>
@@ -223,11 +224,11 @@ Please share the availability and ordering details.
   const isOutOfStock = Number(product.stock) <= 0;
 
   return (
-    <section className="bg-[#FFFDF8] min-h-screen pt-5 pb-28 md:pb-16">
+    <section className="bg-page min-h-screen pt-5 pb-28 md:pb-16">
       <Container>
         <button
           onClick={() => navigate(-1)}
-          className="mb-5 text-sm text-gray-600 hover:text-orange-600"
+          className="mb-5 text-sm text-text-secondary hover:text-brand-teal"
         >
           ← Back
         </button>
@@ -235,7 +236,7 @@ Please share the availability and ordering details.
         <div className="grid md:grid-cols-2 gap-8 lg:gap-14">
           {/* Product Images */}
           <div>
-            <div className="bg-[#F7F2E9] rounded-3xl overflow-hidden">
+            <div className="bg-surface-muted rounded-3xl overflow-hidden">
               {selectedImage ? (
                 <img
                   src={selectedImage}
@@ -243,7 +244,7 @@ Please share the availability and ordering details.
                   className="w-full aspect-square object-contain"
                 />
               ) : (
-                <div className="aspect-square flex items-center justify-center text-gray-400">
+                <div className="aspect-square flex items-center justify-center text-text-secondary">
                   No product image available
                 </div>
               )}
@@ -257,7 +258,7 @@ Please share the availability and ordering details.
                     onClick={() => setSelectedImage(img.image_url)}
                     className={`shrink-0 rounded-xl overflow-hidden border-2 ${
                       selectedImage === img.image_url
-                        ? "border-orange-500"
+                        ? "border-brand-teal"
                         : "border-transparent"
                     }`}
                   >
@@ -275,15 +276,15 @@ Please share the availability and ordering details.
           {/* Product Information */}
           <div className="space-y-5">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-widest text-orange-600">
+              <p className="text-sm font-semibold uppercase tracking-widest text-brand-teal">
                 {product.brand || "Visiglasses Collection"}
               </p>
 
-              <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mt-2">
+              <h1 className="text-3xl md:text-4xl font-bold text-brand-navy mt-2">
                 {product.name}
               </h1>
 
-              <p className="text-sm text-gray-500 mt-2">
+              <p className="text-sm text-text-secondary mt-2">
                 {product.category}
                 {product.gender ? ` • ${product.gender}` : ""}
               </p>
@@ -291,16 +292,16 @@ Please share the availability and ordering details.
 
             {/* Price */}
             <div className="flex items-center flex-wrap gap-3">
-              <span className="text-3xl font-bold text-gray-900">
+              <span className="text-3xl font-bold text-brand-navy">
                 ₹{formatPrice(price)}
               </span>
 
               {hasDiscount && (
                 <>
-                  <span className="text-lg text-gray-400 line-through">
+                  <span className="text-lg text-text-secondary line-through">
                     ₹{formatPrice(originalPrice)}
                   </span>
-                  <span className="bg-green-100 text-green-700 text-sm font-semibold px-3 py-1 rounded-full">
+                  <span className="bg-surface-soft text-brand-teal text-sm font-semibold px-3 py-1 rounded-full">
                     {discountPercent}% OFF
                   </span>
                 </>
@@ -308,7 +309,7 @@ Please share the availability and ordering details.
             </div>
 
             {product.rating > 0 && (
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-text-body">
                 ★ {product.rating}
                 {product.review_count
                   ? ` (${product.review_count} reviews)`
@@ -316,11 +317,11 @@ Please share the availability and ordering details.
               </p>
             )}
 
-            <p className="text-gray-600 leading-relaxed whitespace-pre-line">
+            <p className="text-text-body leading-relaxed whitespace-pre-line">
               {product.description || "Explore this eyewear style from Visiglasses."}
             </p>
 
-            <div className="border-t border-b border-gray-200 py-4 space-y-3">
+            <div className="border-t border-b border-border py-4 space-y-3">
               {[
                 ["Frame Type", product.frame_type],
                 ["Frame Shape", product.frame_shape],
@@ -333,8 +334,8 @@ Please share the availability and ordering details.
                     key={label}
                     className="flex justify-between gap-4 text-sm"
                   >
-                    <span className="text-gray-500">{label}</span>
-                    <span className="font-medium text-gray-800 text-right">
+                    <span className="text-text-secondary">{label}</span>
+                    <span className="font-medium text-brand-navy text-right">
                       {value}
                     </span>
                   </div>
@@ -344,7 +345,7 @@ Please share the availability and ordering details.
             {/* Frame Colors */}
             {colors.length > 0 && (
               <div>
-                <p className="font-semibold text-gray-900 mb-3">
+                <p className="font-semibold text-brand-navy mb-3">
                   Frame Colour
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -360,8 +361,8 @@ Please share the availability and ordering details.
                         onClick={() => setSelectedColor(colorName)}
                         className={`px-4 py-2 rounded-full border text-sm ${
                           selectedColor === colorName
-                            ? "border-orange-500 bg-orange-50 text-orange-700"
-                            : "border-gray-300 text-gray-700"
+                            ? "border-brand-teal bg-surface-soft text-brand-navy"
+                            : "border-border text-text-body"
                         }`}
                       >
                         {colorName}
@@ -375,7 +376,7 @@ Please share the availability and ordering details.
             {/* Available Sizes */}
             {sizes.length > 0 && (
               <div>
-                <p className="font-semibold text-gray-900 mb-3">
+                <p className="font-semibold text-brand-navy mb-3">
                   Frame Size
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -391,8 +392,8 @@ Please share the availability and ordering details.
                         onClick={() => setSelectedSize(sizeName)}
                         className={`px-5 py-2 rounded-lg border text-sm ${
                           selectedSize === sizeName
-                            ? "bg-orange-500 text-white border-orange-500"
-                            : "bg-white text-gray-700 border-gray-300"
+                            ? "bg-brand-teal text-white border-brand-teal"
+                            : "bg-white text-text-body border-border"
                         }`}
                       >
                         {sizeName}
@@ -406,14 +407,14 @@ Please share the availability and ordering details.
             {/* Lens Features */}
             {lensFeatures.length > 0 && (
               <div>
-                <p className="font-semibold text-gray-900 mb-3">
+                <p className="font-semibold text-brand-navy mb-3">
                   Lens Features
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {lensFeatures.map((feature, index) => (
                     <span
                       key={index}
-                      className="bg-orange-50 text-orange-800 text-sm px-3 py-2 rounded-lg"
+                      className="bg-surface-soft text-brand-navy text-sm px-3 py-2 rounded-lg"
                     >
                       {displayValue(feature)}
                     </span>
@@ -425,19 +426,19 @@ Please share the availability and ordering details.
             {/* Specifications */}
             {specifications.length > 0 && (
               <div>
-                <p className="font-semibold text-gray-900 mb-3">
+                <p className="font-semibold text-brand-navy mb-3">
                   Product Specifications
                 </p>
-                <div className="rounded-xl border border-gray-200 divide-y divide-gray-100">
+                <div className="rounded-xl border border-border divide-y divide-border">
                   {specifications.map(([key, value]) => (
                     <div
                       key={key}
                       className="flex justify-between gap-4 p-3 text-sm"
                     >
-                      <span className="text-gray-500 capitalize">
+                      <span className="text-text-secondary capitalize">
                         {key.replaceAll("_", " ")}
                       </span>
-                      <span className="font-medium text-gray-800 text-right">
+                      <span className="font-medium text-brand-navy text-right">
                         {displayValue(value)}
                       </span>
                     </div>
@@ -448,15 +449,15 @@ Please share the availability and ordering details.
 
             {/* Quantity */}
             <div>
-              <p className="font-semibold text-gray-900 mb-2">Quantity</p>
+              <p className="font-semibold text-brand-navy mb-2">Quantity</p>
               <div className="flex items-center gap-3">
                 <button
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  className="w-10 h-10 rounded-lg border border-gray-300"
+                  className="w-10 h-10 rounded-lg border border-border text-brand-navy hover:bg-surface-soft"
                 >
                   −
                 </button>
-                <span className="font-semibold w-6 text-center">
+                <span className="font-semibold w-6 text-center text-brand-navy">
                   {quantity}
                 </span>
                 <button
@@ -466,11 +467,11 @@ Please share the availability and ordering details.
                     )
                   }
                   disabled={isOutOfStock || quantity >= Number(product.stock)}
-                  className="w-10 h-10 rounded-lg border border-gray-300 disabled:opacity-40"
+                  className="w-10 h-10 rounded-lg border border-border text-brand-navy hover:bg-surface-soft disabled:opacity-40"
                 >
                   +
                 </button>
-                <span className="text-sm text-gray-500">
+                <span className="text-sm text-text-secondary">
                   {isOutOfStock
                     ? "Out of stock"
                     : `${product.stock} available`}
@@ -483,7 +484,7 @@ Please share the availability and ordering details.
               <button
                 onClick={handleAddToCart}
                 disabled={isOutOfStock}
-                className="flex-1 border border-orange-500 text-orange-600 font-semibold py-3 rounded-full hover:bg-orange-50 disabled:opacity-50"
+                className="flex-1 border border-brand-teal text-brand-teal font-semibold py-3 rounded-full hover:bg-surface-soft disabled:opacity-50"
               >
                 Add to Cart
               </button>
@@ -491,13 +492,13 @@ Please share the availability and ordering details.
               <button
                 onClick={handleWhatsAppOrder}
                 disabled={isOutOfStock}
-                className="flex-1 bg-orange-500 hover:bg-orange-600 text-white font-semibold py-3 rounded-full disabled:opacity-50"
+                className="flex-1 bg-brand-teal hover:bg-brand-blue text-white font-semibold py-3 rounded-full disabled:opacity-50"
               >
                 Order on WhatsApp
               </button>
             </div>
 
-            <div className="text-sm text-gray-500 space-y-2 pt-3">
+            <div className="text-sm text-text-secondary space-y-2 pt-3">
               <p>✓ Quality eyewear collection</p>
               <p>✓ Contact us for product and lens assistance</p>
               <p>✓ Order directly through WhatsApp</p>
@@ -508,7 +509,7 @@ Please share the availability and ordering details.
         {/* Related Products */}
         {relatedProducts.length > 0 && (
           <div className="mt-16">
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">
+            <h2 className="text-2xl font-bold text-brand-navy mb-6">
               You May Also Like
             </h2>
 
@@ -517,9 +518,9 @@ Please share the availability and ordering details.
                 <button
                   key={item.id}
                   onClick={() => navigate(`/product/${item.id}`)}
-                  className="text-left bg-white rounded-2xl border border-gray-100 overflow-hidden hover:shadow-lg transition"
+                  className="text-left bg-white rounded-2xl border border-border overflow-hidden hover:shadow-lg transition"
                 >
-                  <div className="bg-[#F7F2E9]">
+                  <div className="bg-surface-muted">
                     <img
                       src={item.images?.[0]?.image_url || ""}
                       alt={item.name}
@@ -527,13 +528,13 @@ Please share the availability and ordering details.
                     />
                   </div>
                   <div className="p-3">
-                    <p className="text-xs text-orange-600 font-semibold">
+                    <p className="text-xs text-brand-teal font-semibold">
                       {item.brand || "Visiglasses"}
                     </p>
-                    <h3 className="font-medium text-gray-900 mt-1 line-clamp-2">
+                    <h3 className="font-medium text-brand-navy mt-1 line-clamp-2">
                       {item.name}
                     </h3>
-                    <p className="font-bold text-gray-900 mt-2">
+                    <p className="font-bold text-brand-navy mt-2">
                       ₹{formatPrice(item.price)}
                     </p>
                   </div>
@@ -545,14 +546,14 @@ Please share the availability and ordering details.
       </Container>
 
       {/* Mobile Bottom Action Bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-gray-200 shadow-lg p-3 md:hidden">
+      <div className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-border shadow-lg p-3 md:hidden">
         <div className="max-w-2xl mx-auto flex items-center gap-3">
           <div className="min-w-0">
-            <p className="font-bold text-gray-900">
+            <p className="font-bold text-brand-navy">
               ₹{formatPrice(price)}
             </p>
             {hasDiscount && (
-              <p className="text-xs text-gray-400 line-through">
+              <p className="text-xs text-text-secondary line-through">
                 ₹{formatPrice(originalPrice)}
               </p>
             )}
@@ -561,7 +562,7 @@ Please share the availability and ordering details.
           <button
             onClick={handleAddToCart}
             disabled={isOutOfStock}
-            className="flex-1 border border-orange-500 text-orange-600 font-semibold py-3 rounded-full disabled:opacity-50"
+            className="flex-1 border border-brand-teal text-brand-teal font-semibold py-3 rounded-full disabled:opacity-50"
           >
             Add to Cart
           </button>
@@ -569,7 +570,7 @@ Please share the availability and ordering details.
           <button
             onClick={handleWhatsAppOrder}
             disabled={isOutOfStock}
-            className="flex-1 bg-orange-500 text-white font-semibold py-3 rounded-full disabled:opacity-50"
+            className="flex-1 bg-brand-teal text-white font-semibold py-3 rounded-full disabled:opacity-50"
           >
             Order Now
           </button>
