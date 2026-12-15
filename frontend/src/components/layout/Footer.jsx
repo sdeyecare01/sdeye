@@ -8,27 +8,28 @@ export default function Footer() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
 
-          {/* Brand */}
-          <div className="lg:col-span-2">
-            <Link to="/" className="inline-flex items-center gap-2">
-              <a href="/" className="flex items-center">
-                <img
-                  src="/logo.png"
-                  alt="Visiglasses"
-                  className="h-12 w-auto object-contain"
-                />
-              </a>
-              <span className="text-2xl font-bold">
-                Visi<span className="text-orange-400">glasses</span>
-              </span>
-            </Link>
 
-            <p className="text-gray-400 text-sm leading-7 mt-5 max-w-md">
-              Discover eyewear that complements your style.
-              Explore eyeglasses, sunglasses, power glasses and
-              kids' eyewear at Visiglasses.
-            </p>
-          </div>
+{/* Brand */}
+<div className="lg:col-span-2">
+  <Link to="/" className="inline-flex items-center gap-2">
+    <img
+      src="/logo.png"
+      alt="Visiglasses"
+      className="h-12 w-auto object-contain"
+    />
+
+    <span className="text-2xl font-bold">
+      Visi<span className="text-[#078D9B]">glasses</span>
+    </span>
+  </Link>
+
+  <p className="text-gray-400 text-sm leading-7 mt-5 max-w-md">
+    Discover eyewear that complements your style.
+    Explore eyeglasses, sunglasses, power glasses and
+    kids' eyewear at Visiglasses.
+  </p>
+</div>
+
 
           {/* Shop */}
           <div>

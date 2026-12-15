@@ -86,7 +86,10 @@ export default function Navbar() {
   return (
     <>
       {/* Main Navbar */}
-      <header className="sticky top-0 z-30 bg-[#FFFDF8]/90 backdrop-blur-md border-b border-[#F0E5D5]">
+      <header className="sticky top-0 z-30
+  border-b border-[#DCECF7]
+  bg-[#F2F9FF]/95 backdrop-blur-xl">
+    
         <div className="max-w-7xl mx-auto px-4 md:px-8 h-[72px] flex items-center justify-between">
 
           {/* Mobile Menu Button */}
@@ -99,19 +102,19 @@ export default function Navbar() {
           </button>
 
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2">
-            <a href="/" className="flex items-center">
-              <img
-                src="/logo.png"
-                alt="Visiglasses"
-                className="h-12 w-auto object-contain"
-              />
-            </a>
 
-            <span className="text-xl md:text-2xl font-bold tracking-wide text-gray-900">
-              Visi<span className="text-orange-500">glasses</span>
-            </span>
-          </Link>
+<Link to="/" className="inline-flex items-center gap-2">
+  <img
+    src="/logo.png"
+    alt="Visiglasses"
+    className="h-12 w-auto object-contain"
+  />
+
+  <span className="text-3xl font-extrabold">
+    Visi<span className="text-[#0876B9]">glasses</span>
+  </span>
+</Link>
+
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center gap-7">
@@ -243,7 +246,7 @@ export default function Navbar() {
               key={item.label}
               to={item.path}
               className={`flex flex-col items-center justify-center gap-1 ${
-                isActive(item) ? "text-orange-600" : "text-gray-500"
+                isActive(item) ? "text-[#0876B9]" : "text-gray-500"
               }`}
             >
               <span className="text-xl leading-none">{item.icon}</span>

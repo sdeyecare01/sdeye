@@ -1,35 +1,53 @@
+
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Container from "../components/common/Container";
-import ProductCard from "../components/common/ProductCard";
+import { ShoppingCart, Glasses } from "lucide-react";
 import { getProducts } from "../services/productService";
+import { Eye, Baby } from "lucide-react";
+import ProductCard from "../components/common/ProductCard";
 
 const categories = [
   {
     name: "Eyeglasses",
-    description: "Everyday styles",
-    icon: "👓",
+    icon: "◉",
+    color: "from-cyan-400 to-blue-600",
     path: "/products?category=Eyeglasses",
   },
   {
     name: "Sunglasses",
-    description: "Style with protection",
-    icon: "🕶️",
+    icon: "🕶",
+    color: "from-teal-400 to-cyan-700",
     path: "/products?category=Sunglasses",
   },
   {
     name: "Power Glasses",
-    description: "Clear vision",
-    icon: "👁️",
-    path: "/products?category=Power Glasses",
+    icon: "◉",
+    color: "from-violet-500 to-indigo-700",
+    path: "/products?category=Power%20Glasses",
   },
   {
     name: "Kids",
-    description: "Little visionaries",
-    icon: "🧒",
+    icon: "♧",
+    color: "from-emerald-400 to-green-700",
     path: "/products?category=Kids",
   },
 ];
+
+function CheckItem({ children, color = "bg-cyan-600" }) {
+  return (
+    <div className="flex items-center gap-2.5 rounded-2xl bg-white/70
+      backdrop-blur-sm px-3 py-3 shadow-sm">
+      <span className={`${color} flex h-7 w-7 shrink-0 items-center
+        justify-center rounded-full text-sm font-bold text-white`}>
+        ✓
+      </span>
+      <span className="text-xs font-semibold text-[#102C52]">
+        {children}
+      </span>
+    </div>
+  );
+}
 
 export default function Home() {
   const navigate = useNavigate();
@@ -39,6 +57,7 @@ export default function Home() {
   const [error, setError] = useState("");
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [isInstalled, setIsInstalled] = useState(false);
+
   useEffect(() => {
     let cancelled = false;
 
@@ -54,6 +73,7 @@ export default function Home() {
         }
       } catch (err) {
         console.error("Home products error:", err);
+
         if (!cancelled) {
           setError("Unable to load products. Please try again.");
         }
@@ -68,8 +88,9 @@ export default function Home() {
       cancelled = true;
     };
   }, []);
+
+  // Preserve PWA installation functionality
   useEffect(() => {
-    // Detect whether the app is already installed
     const checkInstalled = () => {
       const standalone =
         window.matchMedia("(display-mode: standalone)").matches ||
@@ -80,17 +101,14 @@ export default function Home() {
 
     checkInstalled();
 
-    // Listen for browser installation prompt
     const handleBeforeInstall = (event) => {
       event.preventDefault();
       setDeferredPrompt(event);
     };
 
-    // Listen for successful installation
     const handleAppInstalled = () => {
       setIsInstalled(true);
       setDeferredPrompt(null);
-      console.log("Visiglasses app installed successfully");
     };
 
     window.addEventListener("beforeinstallprompt", handleBeforeInstall);
@@ -101,6 +119,20 @@ export default function Home() {
       window.removeEventListener("appinstalled", handleAppInstalled);
     };
   }, []);
+
+  const installApp = async () => {
+    if (!deferredPrompt) return;
+
+    try {
+      await deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+    } catch (error) {
+      console.error("PWA installation error:", error);
+    } finally {
+      setDeferredPrompt(null);
+    }
+  };
+
   const featuredProducts = products
     .filter((product) => product.is_featured)
     .slice(0, 4);
@@ -109,164 +141,285 @@ export default function Home() {
     .sort((a, b) => Number(b.id) - Number(a.id))
     .slice(0, 8);
 
-  const installApp = async () => {
-    if (!deferredPrompt) return;
-
-    try {
-      await deferredPrompt.prompt();
-
-      const choice = await deferredPrompt.userChoice;
-
-      if (choice.outcome === "accepted") {
-        console.log("User accepted Visiglasses installation");
-      } else {
-        console.log("User dismissed Visiglasses installation");
-      }
-    } catch (error) {
-      console.error("PWA installation error:", error);
-    } finally {
-      setDeferredPrompt(null);
-    }
-  };
-
   return (
-    <main className="bg-[#FFFDF8]">
+    <main className="min-h-screen bg-[#F2F9FF] pb-4">
 
-      {/* HERO */}
-      <section className="relative overflow-hidden bg-[#F6EBDD]">
-        <div className="max-w-7xl mx-auto px-5 md:px-8 py-14 md:py-24">
-          <div className="grid md:grid-cols-2 items-center gap-10">
+      {/* HERO SECTION */}
+      
+<section className="px-3 pt-3">
+  <div
+    className="relative isolate mx-auto min-h-[255px] max-w-7xl
+    overflow-hidden rounded-[24px] bg-gradient-to-br
+    from-[#EAF8FF] via-[#D5F2FC] to-[#A9E7F4]
+    shadow-sm md:min-h-[440px] md:rounded-[30px]"
+  >
+    {/* Background decoration */}
+    <div className="absolute -right-16 -top-16 h-64 w-64
+      rounded-full bg-[#35C4DF]/20 blur-2xl md:h-96 md:w-96" />
 
-            <div className="relative z-10">
-              <p className="uppercase tracking-[4px] text-xs md:text-sm font-semibold text-orange-600">
-                See the world differently
-              </p>
+    <div className="absolute right-0 top-0 h-[65%] w-[48%]
+      rounded-bl-[100%] bg-gradient-to-bl
+      from-[#24BBD5]/35 to-transparent" />
 
-              <h1 className="mt-5 text-4xl md:text-6xl font-bold leading-tight text-[#252525]">
-                Find Your
-                <span className="block text-orange-600">
-                  Perfect Look.
-                </span>
-              </h1>
+    <div className="absolute bottom-0 right-0 h-20 w-full
+      bg-gradient-to-t from-white/20 to-transparent" />
 
-              <p className="mt-5 text-gray-600 text-base md:text-lg max-w-lg leading-relaxed">
-                Discover eyewear that brings together comfort,
-                confidence and your personal style. Find the
-                perfect frames for every moment.
-              </p>
+    {/* Hero content */}
+    <div className="relative z-10 w-[65%] px-4 pt-7 pb-24
+      sm:w-[60%] sm:px-6 sm:pt-9
+      md:w-[58%] md:px-12 md:pt-14 md:pb-32">
 
-              <div className="flex flex-wrap gap-3 mt-8">
-                <button
-                  onClick={() => navigate("/products")}
-                  className="px-8 py-3.5 rounded-full bg-orange-500 text-white font-semibold hover:bg-orange-600 transition"
-                >
-                  Shop Collection
-                </button>
+      <p className="text-[8px] font-bold uppercase
+        tracking-[2.5px] text-[#087E89]
+        sm:text-[10px] md:text-sm md:tracking-[4px]">
+        See the world differently
+      </p>
 
-                <button
-                  onClick={() =>
-                    navigate("/products?category=Sunglasses")
-                  }
-                  className="px-8 py-3.5 rounded-full border border-gray-800 text-gray-800 font-semibold hover:bg-gray-900 hover:text-white transition"
-                >
-                  Explore Sunglasses
-                </button>
-              </div>
+      <h1 className="mt-3 text-[23px] font-extrabold
+        leading-[1.08] tracking-tight text-[#102C52]
+        sm:text-3xl md:mt-5 md:text-6xl">
+        Find Your
+        <span className="block text-[#078D9B]">
+          Perfect Look.
+        </span>
+      </h1>
 
-              <div className="flex flex-wrap gap-6 mt-10 text-sm text-gray-600">
-                <span>✓ Everyday comfort</span>
-                <span>✓ Modern designs</span>
-                <span>✓ Multiple styles</span>
-              </div>
-            </div>
+      <p className="mt-2 max-w-[320px] text-[9px]
+        leading-[1.45] text-[#334B66]
+        sm:text-xs md:mt-4 md:text-base md:leading-relaxed">
+        Discover eyewear that brings together comfort,
+        confidence and your personal style. Find the
+        perfect frames for every moment.
+      </p>
 
-            {/* Decorative eyewear visual */}
-            <div className="relative flex items-center justify-center min-h-[280px] md:min-h-[430px]">
-              <div className="absolute w-64 h-64 md:w-96 md:h-96 rounded-full bg-orange-200/70" />
-              <div className="absolute w-52 h-52 md:w-80 md:h-80 rounded-full border border-orange-300" />
+      
+{/* Action buttons */}
+<div className="mt-4 flex items-center gap-2.5 sm:mt-5 md:mt-7 md:gap-4">
 
-              <div className="relative z-10 text-center">
-                <div className="text-[120px] md:text-[190px] leading-none drop-shadow-xl">
-                  🕶️
-                </div>
-                <div className="mt-4 inline-block bg-white/80 backdrop-blur-sm rounded-full px-6 py-3 shadow-sm">
-                  <p className="text-sm font-bold tracking-widest text-gray-800">
-                    Visiglasses COLLECTION
-                  </p>
-                </div>
-              </div>
+  {/* Shop Collection */}
+  <button
+    onClick={() => navigate("/products")}
+    className="flex min-w-[105px] flex-col items-center
+      justify-center gap-1.5 rounded-[16px]
+      bg-gradient-to-br from-[#13B8D5] via-[#078FC5]
+      to-[#075BA9] px-4 py-2.5
+      text-white shadow-[0_5px_12px_rgba(0,100,170,0.22)]
+      transition-all duration-300 hover:-translate-y-1
+      hover:shadow-lg sm:min-w-[125px] sm:py-3
+      md:min-w-[160px] md:gap-2 md:rounded-[20px]
+      md:py-4"
+  >
+    <ShoppingCart className="h-5 w-5 md:h-7 md:w-7" />
 
-              <div className="absolute top-8 right-4 md:right-12 bg-white rounded-2xl shadow-lg px-4 py-3">
-                <p className="text-xs text-gray-500">Your style</p>
-                <p className="font-bold text-gray-900">Your vision.</p>
-              </div>
-            </div>
+    <span className="whitespace-nowrap text-[9px]
+      font-extrabold md:text-base">
+      Shop Collection
+    </span>
+  </button>
 
-          </div>
-        </div>
-      </section>
+  {/* Explore Sunglasses */}
+  <button
+    onClick={() =>
+      navigate("/products?category=Sunglasses")
+    }
+    className="flex min-w-[105px] flex-col items-center
+      justify-center gap-1.5 rounded-[16px]
+      border border-[#078D9B]/60 bg-white/75
+      px-4 py-2.5 text-[#102C52]
+      shadow-[0_4px_12px_rgba(20,80,110,0.10)]
+      backdrop-blur-md transition-all duration-300
+      hover:-translate-y-1 hover:bg-white
+      sm:min-w-[125px] sm:py-3
+      md:min-w-[160px] md:gap-2 md:rounded-[20px]
+      md:py-4"
+  >
+    <Glasses className="h-5 w-5 text-[#087E89]
+      md:h-7 md:w-7" />
 
-      {/* CATEGORIES */}
-      <section className="py-14 md:py-20">
+    <span className="text-center text-[9px]
+      font-extrabold leading-tight md:text-base">
+      Explore Sunglasses
+      {/* <br className="md:hidden" />
+      <span className="md:ml-3">Sunglasses</span> */}
+    </span>
+  </button>
+
+</div>
+
+    </div>
+
+    {/* Glasses image */}
+    <div className="pointer-events-none absolute right-0
+      top-[65px] z-[5] flex w-[48%] items-center
+      justify-center sm:top-[55px]
+      md:right-3 md:top-10 md:w-[48%]">
+
+      <img
+        src="/hero-glasses.png"
+        alt="Premium Visiglasses eyewear"
+        className="h-auto w-full object-contain
+          drop-shadow-[0_15px_15px_rgba(15,65,100,0.20)]
+          md:max-h-[340px]"
+        onError={(event) => {
+          event.currentTarget.style.display = "none";
+        }}
+      />
+    </div>
+
+    
+
+    {/* Bottom benefits */}
+    
+{/* Bottom Benefits */}
+<div className="absolute bottom-3 left-3 right-3
+  z-20 grid grid-cols-3 gap-2
+  md:bottom-5 md:left-10 md:right-10 md:gap-4">
+
+  {[
+    {
+      icon: "teal",
+      text: <>Everyday<br />comfort</>,
+    },
+    {
+      icon: "purple",
+      text: <>Modern<br />designs</>,
+    },
+    {
+      icon: "green",
+      text: <>Multiple<br />styles</>,
+    },
+  ].map((item, index) => (
+    <div
+      key={index}
+      className="flex min-h-[52px] items-center
+        justify-center gap-2 rounded-[13px]
+        border border-white/80 bg-white/65
+        px-2 py-2
+        shadow-[0_4px_12px_rgba(40,100,130,0.09)]
+        backdrop-blur-md
+        sm:gap-2.5 md:min-h-[76px]
+        md:gap-3 md:rounded-[18px] md:px-4"
+    >
+      {/* Colored check icon */}
+      <span
+        className={`flex h-[22px] w-[22px] shrink-0
+          items-center justify-center rounded-full
+          text-[12px] font-bold text-white
+          md:h-10 md:w-10 md:text-lg
+          ${
+            item.icon === "teal"
+              ? "bg-[#16AEBB]"
+              : item.icon === "purple"
+              ? "bg-[#7543C7]"
+              : "bg-[#079D70]"
+          }`}
+      >
+        ✓
+      </span>
+
+      {/* Benefit text */}
+      <span className="text-[9px] font-extrabold
+        leading-[1.2] text-[#243344]
+        sm:text-[10px] md:text-sm">
+        {item.text}
+      </span>
+    </div>
+  ))}
+</div>
+
+  </div>
+</section>
+
+
+
+{/* FEATURED COLLECTIONS */}
+<section className="px-3 pt-5 pb-3 md:pt-8 md:pb-5">
+  <Container>
+
+    {/* Heading */}
+    <div className="mb-3 flex items-center justify-between md:mb-5">
+      <h2 className="text-base font-extrabold tracking-tight
+        text-[#102C52] md:text-2xl">
+        Featured Collections
+      </h2>
+
+      <button
+        onClick={() => navigate("/products")}
+        className="flex items-center gap-1 text-[10px]
+          font-bold text-[#078D9B] hover:text-[#075BA9]
+          md:text-sm"
+      >
+        View All <span>→</span>
+      </button>
+    </div>
+
+    {/* Category Cards */}
+    <div className="grid grid-cols-4 gap-2.5 sm:gap-3 md:gap-5">
+      {categories.map((category, index) => (
+        <button
+          key={category.name}
+          onClick={() => navigate(category.path)}
+          className={`flex h-[82px] flex-col
+            items-center justify-center gap-2
+            rounded-[14px] bg-gradient-to-br
+            ${category.color} px-1.5 py-2
+            text-white shadow-[0_5px_12px_rgba(25,75,120,0.18)]
+            transition-all duration-300
+            hover:-translate-y-1 hover:shadow-lg
+            active:scale-95
+            sm:h-[95px] sm:rounded-[16px]
+            md:h-[150px] md:gap-4 md:rounded-[22px]`}
+        >
+          {/* Category Icon */}
+          {index === 0 && (
+            <Glasses className="h-6 w-6 md:h-11 md:w-11"
+              strokeWidth={1.8} />
+          )}
+
+          {index === 1 && (
+            <Glasses className="h-6 w-6 md:h-11 md:w-11"
+              strokeWidth={1.8} />
+          )}
+
+          {index === 2 && (
+            <Eye className="h-6 w-6 md:h-11 md:w-11"
+              strokeWidth={1.8} />
+          )}
+
+          {index === 3 && (
+            <Baby className="h-6 w-6 md:h-11 md:w-11"
+              strokeWidth={1.8} />
+          )}
+
+          {/* Category Name */}
+          <span className="text-center text-[8px]
+            font-bold leading-tight sm:text-[10px]
+            md:text-base">
+            {category.name}
+          </span>
+        </button>
+      ))}
+    </div>
+
+  </Container>
+</section>
+
+      {/* DAY 2: Featured collections and shop by style
+          will be added here. */}
+
+      {/* Featured products - existing API integration */}
+      <section className="px-3 py-6">
         <Container>
-          <div className="text-center mb-9">
-            <p className="text-orange-600 uppercase tracking-[3px] text-xs font-semibold">
-              Explore our collection
-            </p>
-            <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mt-2">
-              Shop by Category
+          <div className="mb-5 flex items-center justify-between">
+            <h2 className="text-xl font-extrabold text-[#102C52]">
+              Featured Products
             </h2>
-            <p className="text-gray-500 mt-2 text-sm">
-              Find the right eyewear for your needs.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-            {categories.map((category) => (
-              <button
-                key={category.name}
-                onClick={() => navigate(category.path)}
-                className="group bg-white border border-[#F0E5D5] rounded-2xl p-5 md:p-7 text-center hover:shadow-lg hover:-translate-y-1 transition"
-              >
-                <div className="w-20 h-20 md:w-24 md:h-24 mx-auto rounded-full bg-[#F8EEE1] flex items-center justify-center text-4xl md:text-5xl group-hover:bg-orange-100 transition">
-                  {category.icon}
-                </div>
-
-                <h3 className="font-bold text-gray-900 mt-4">
-                  {category.name}
-                </h3>
-
-                <p className="text-xs md:text-sm text-gray-500 mt-1">
-                  {category.description}
-                </p>
-
-                <span className="inline-block text-orange-600 text-sm font-semibold mt-3">
-                  Explore →
-                </span>
-              </button>
-            ))}
-          </div>
-        </Container>
-      </section>
-
-      {/* FEATURED COLLECTION */}
-      <section className="py-14 bg-[#F7F0E7]">
-        <Container>
-          <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
-            <div>
-              <p className="text-orange-600 uppercase tracking-[3px] text-xs font-semibold">
-                Handpicked for you
-              </p>
-              <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mt-2">
-                Featured Collection
-              </h2>
-            </div>
 
             <button
               onClick={() => navigate("/products")}
-              className="text-orange-600 font-semibold text-sm hover:underline"
+              className="text-sm font-bold text-[#078D9B]"
             >
-              View All Products →
+              View All →
             </button>
           </div>
 
@@ -302,149 +455,79 @@ export default function Home() {
           )}
         </Container>
       </section>
+      
+{/* BENEFITS */}
+<section className="py-14 bg-[#EAF7FC]">
+  <Container>
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 text-center">
 
-      {/* PROMOTIONAL BANNER */}
-      <section className="py-14 md:py-20">
-        <Container>
-          <div className="relative overflow-hidden rounded-3xl bg-[#292929] text-white px-7 py-12 md:px-14 md:py-16">
-            <div className="absolute -right-16 -top-24 w-72 h-72 rounded-full border-[35px] border-orange-500/20" />
-            <div className="absolute -right-8 -bottom-32 w-72 h-72 rounded-full border-[35px] border-orange-500/20" />
+      <div>
+        <div className="text-3xl text-[#078D9B]">✦</div>
+        <h3 className="font-bold text-[#102C52] mt-3">
+          Curated Styles
+        </h3>
+        <p className="text-sm text-[#60758B] mt-2">
+          Explore eyewear styles for different occasions.
+        </p>
+      </div>
 
-            <div className="relative z-10 max-w-xl">
-              <p className="text-orange-400 uppercase tracking-[3px] text-xs font-semibold">
-                The Visiglasses edit
-              </p>
+      <div>
+        <div className="text-3xl text-[#078D9B]">♡</div>
+        <h3 className="font-bold text-[#102C52] mt-3">
+          Comfort & Style
+        </h3>
+        <p className="text-sm text-[#60758B] mt-2">
+          Find frames that fit your everyday look.
+        </p>
+      </div>
 
-              <h2 className="text-3xl md:text-5xl font-bold mt-4 leading-tight">
-                A Frame for
-                <span className="text-orange-400"> Every You.</span>
-              </h2>
+      <div>
+        <div className="text-3xl text-[#078D9B]">☏</div>
+        <h3 className="font-bold text-[#102C52] mt-3">
+          Easy Ordering
+        </h3>
+        <p className="text-sm text-[#60758B] mt-2">
+          Contact us directly through WhatsApp to order.
+        </p>
+      </div>
 
-              <p className="text-gray-300 mt-4 leading-relaxed">
-                From timeless everyday frames to bold sunglasses,
-                discover styles that make every look your own.
-              </p>
+    </div>
+  </Container>
+</section>
 
-              <button
-                onClick={() => navigate("/products")}
-                className="mt-7 bg-orange-500 hover:bg-orange-600 text-white px-8 py-3 rounded-full font-semibold transition"
-              >
-                Discover More
-              </button>
-            </div>
-          </div>
-        </Container>
-      </section>
-
-      {/* LATEST ARRIVALS */}
-      <section className="py-14 bg-white">
-        <Container>
-          <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
-            <div>
-              <p className="text-orange-600 uppercase tracking-[3px] text-xs font-semibold">
-                Fresh styles
-              </p>
-              <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mt-2">
-                New Arrivals
-              </h2>
-            </div>
-
-            <button
-              onClick={() => navigate("/products")}
-              className="text-orange-600 font-semibold text-sm hover:underline"
-            >
-              Shop All →
-            </button>
-          </div>
-
-          {loading ? (
-            <p className="text-center py-10 text-gray-500">
-              Loading latest products...
-            </p>
-          ) : latestProducts.length > 0 ? (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-              {latestProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
-          ) : (
-            <p className="text-center py-10 text-gray-500">
-              No products available yet.
-            </p>
-          )}
-        </Container>
-      </section>
-
-      {/* BENEFITS */}
-      <section className="py-14 bg-[#FFF8EF]">
-        <Container>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 text-center">
-            <div>
-              <div className="text-3xl">✦</div>
-              <h3 className="font-bold text-gray-900 mt-3">
-                Curated Styles
-              </h3>
-              <p className="text-sm text-gray-500 mt-2">
-                Explore eyewear styles for different occasions.
-              </p>
-            </div>
-
-            <div>
-              <div className="text-3xl">♡</div>
-              <h3 className="font-bold text-gray-900 mt-3">
-                Comfort & Style
-              </h3>
-              <p className="text-sm text-gray-500 mt-2">
-                Find frames that fit your everyday look.
-              </p>
-            </div>
-
-            <div>
-              <div className="text-3xl">☏</div>
-              <h3 className="font-bold text-gray-900 mt-3">
-                Easy Ordering
-              </h3>
-              <p className="text-sm text-gray-500 mt-2">
-                Contact us directly through WhatsApp to order.
-              </p>
-            </div>
-          </div>
-        </Container>
-      </section>
-
-      {/* PWA INSTALL BANNER */}
+      {/* PWA INSTALL */}
       {deferredPrompt && !isInstalled && (
-        <div className="fixed bottom-24 md:bottom-6 left-1/2 -translate-x-1/2 z-[60] w-[92%] max-w-md">
-          <div className="flex items-center justify-between gap-3 bg-white shadow-2xl rounded-2xl px-4 py-3 border border-orange-100">
-
-            <div className="flex items-center gap-3 min-w-0">
+        <div className="fixed bottom-24 left-1/2 z-[60]
+          w-[92%] max-w-md -translate-x-1/2">
+          <div className="flex items-center justify-between
+            gap-3 rounded-2xl border border-blue-100
+            bg-white p-4 shadow-2xl">
+            <div className="flex items-center gap-3">
               <img
                 src="/icon-192.png"
                 alt="Visiglasses"
-                className="w-12 h-12 rounded-xl object-cover"
+                className="h-11 w-11 rounded-xl"
               />
-
-              <div className="min-w-0">
-                <p className="text-sm font-bold text-gray-900">
+              <div>
+                <p className="font-bold text-[#102C52]">
                   Install Visiglasses
                 </p>
                 <p className="text-xs text-gray-500">
-                  Add to your home screen for easy shopping.
+                  Shop directly from your home screen.
                 </p>
               </div>
             </div>
 
             <button
-              type="button"
               onClick={installApp}
-              className="shrink-0 bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition"
+              className="rounded-xl bg-[#078D9B] px-4
+                py-2 font-bold text-white"
             >
               Install
             </button>
           </div>
         </div>
       )}
-
     </main>
   );
 }
