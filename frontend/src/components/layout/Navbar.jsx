@@ -110,7 +110,7 @@ export default function Navbar() {
     className="h-12 w-auto object-contain"
   />
 
-  <span className="text-3xl font-extrabold">
+  <span className="text-2xl font-extrabold">
     Visi<span className="text-[#0876B9]">glasses</span>
   </span>
 </Link>
