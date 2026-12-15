@@ -7,7 +7,7 @@ import {
 } from "../services/productService";
 import { addToCart } from "../utils/cart";
 
-const WHATSAPP_NUMBER = "919557201975";
+const WHATSAPP_NUMBER = "918077799516";
 
 const formatPrice = (price) =>
   Number(price || 0).toLocaleString("en-IN");

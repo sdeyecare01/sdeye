@@ -1,8 +1,8 @@
 import Container from "../components/common/Container";
 
-const PHONE = "+91 9557201975";
-const WHATSAPP = "919557201975";
-const EMAIL = "deepfashionshowroom@gmail.com";
+const PHONE = "+91 8077799516";
+const WHATSAPP = "918077799516";
+const EMAIL = "sdeyecare@gmail.com";
 
 export default function Contact() {
   return (
@@ -61,11 +61,11 @@ export default function Contact() {
                   Store Location
                 </h2>
                 <p className="text-gray-600 leading-7 mt-1">
-                  Opposite Gurdwara, near Chawla Ultrasound,
+                  Rehri Road, Tajpura Bus Stand, 
                   <br />
-                  Sarsawa, Saharanpur,
+                  Behat Road, Saharanpur
                   <br />
-                  Uttar Pradesh – 247232
+                  Uttar Pradesh – 247120
                 </p>
               </div>
 
@@ -110,7 +110,7 @@ export default function Contact() {
                 Find Our Store
               </h2>
               <p className="text-sm text-gray-500 mt-1">
-                Sarsawa, Saharanpur, Uttar Pradesh
+                Rehri Road, Tajpura Bus Stand, Behat Road, Saharanpur
               </p>
             </div>
 

@@ -322,6 +322,7 @@ export default function AddProduct() {
                   <option value="">Select material</option>
                   <option value="Metal">Metal</option>
                   <option value="Acetate">Acetate</option>
+                  <option value="Fibre">Fibre</option>
                   <option value="TR90">TR90</option>
                   <option value="Plastic">Plastic</option>
                   <option value="Titanium">Titanium</option>

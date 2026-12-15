@@ -57,7 +57,10 @@ export default function Home() {
   const [error, setError] = useState("");
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [isInstalled, setIsInstalled] = useState(false);
-
+const [showShopPopup, setShowShopPopup] = useState(false);
+const [popupStep, setPopupStep] = useState("gender");
+const [selectedType, setSelectedType] = useState("");
+const [selectedGender, setSelectedGender] = useState("");
   useEffect(() => {
     let cancelled = false;
 
@@ -140,7 +143,48 @@ export default function Home() {
   const latestProducts = [...products]
     .sort((a, b) => Number(b.id) - Number(a.id))
     .slice(0, 8);
+const openShopPopup = (type) => {
+  setSelectedType(type);
+  setSelectedGender("");
+  setPopupStep("gender");
+  setShowShopPopup(true);
+};
 
+const selectGender = (gender) => {
+  setSelectedGender(gender);
+  setPopupStep("material");
+};
+
+
+const selectMaterial = (material) => {
+  const params = new URLSearchParams({
+    category: selectedType,
+    gender: selectedGender,
+    frame_material: material,
+  });
+
+  setShowShopPopup(false);
+  navigate(`/products?${params.toString()}`);
+};
+
+// View All: category + gender only
+const viewAll = () => {
+  const params = new URLSearchParams({
+    category: selectedType,
+    gender: selectedGender,
+  });
+
+  setShowShopPopup(false);
+  navigate(`/products?${params.toString()}`);
+};
+
+
+const closeShopPopup = () => {
+  setShowShopPopup(false);
+  setSelectedType("");
+  setSelectedGender("");
+  setPopupStep("gender");
+};
   return (
     <main className="min-h-screen bg-[#F2F9FF] pb-4">
 
@@ -330,14 +374,12 @@ export default function Home() {
   </div>
 </section>
 
-
-
 {/* FEATURED COLLECTIONS */}
 <section className="px-3 pt-5 pb-3 md:pt-8 md:pb-5">
   <Container>
 
     {/* Heading */}
-    <div className="mb-3 flex items-center justify-between md:mb-5">
+    {/* <div className="mb-3 flex items-center justify-between md:mb-5">
       <h2 className="text-base font-extrabold tracking-tight
         text-[#102C52] md:text-2xl">
         Featured Collections
@@ -351,7 +393,7 @@ export default function Home() {
       >
         View All <span>→</span>
       </button>
-    </div>
+    </div> */}
 
     {/* Category Cards */}
     <div className="grid grid-cols-4 gap-2.5 sm:gap-3 md:gap-5">
@@ -403,6 +445,258 @@ export default function Home() {
 
   </Container>
 </section>
+{/* SHOP BY CATEGORY */}
+<section className="px-3 py-6 md:py-10">
+  <Container>
+
+<div className="mb-3 flex items-center justify-between md:mb-5">
+      <h2 className="text-base font-extrabold tracking-tight
+        text-[#102C52] md:text-2xl">
+        Featured Collections
+      </h2>
+
+      <button
+        onClick={() => navigate("/products")}
+        className="flex items-center gap-1 text-[10px]
+          font-bold text-[#078D9B] hover:text-[#075BA9]
+          md:text-sm"
+      >
+        View All <span>→</span>
+      </button>
+    </div>
+
+    <div className="grid grid-cols-2 gap-3 md:gap-6">
+
+      {/* EYEGLASSES */}
+      <button
+        onClick={() => openShopPopup("Eyeglasses")}
+        className="group flex min-h-[125px] flex-col
+          items-center justify-center gap-3 rounded-2xl
+          bg-gradient-to-br from-[#12B9D7] to-[#075BA9]
+          p-4 text-white shadow-lg transition
+          hover:-translate-y-1 hover:shadow-xl
+          md:min-h-[190px] md:rounded-3xl"
+      >
+        <Glasses className="h-10 w-10 md:h-16 md:w-16"
+          strokeWidth={1.5} />
+
+        <span className="text-sm font-extrabold md:text-xl">
+          Eyeglasses
+        </span>
+
+        <span className="text-[10px] text-white/80 md:text-sm">
+          Explore Collection →
+        </span>
+      </button>
+
+      {/* SUNGLASSES */}
+      <button
+        onClick={() => openShopPopup("Sunglasses")}
+        className="group flex min-h-[125px] flex-col
+          items-center justify-center gap-3 rounded-2xl
+          bg-gradient-to-br from-[#13B9B0] to-[#087B91]
+          p-4 text-white shadow-lg transition
+          hover:-translate-y-1 hover:shadow-xl
+          md:min-h-[190px] md:rounded-3xl"
+      >
+        <Glasses className="h-10 w-10 md:h-16 md:w-16"
+          strokeWidth={1.5} />
+
+        <span className="text-sm font-extrabold md:text-xl">
+          Sunglasses
+        </span>
+
+        <span className="text-[10px] text-white/80 md:text-sm">
+          Explore Collection →
+        </span>
+      </button>
+
+    </div>
+  </Container>
+</section>
+
+{/* SHOPPING BOTTOM SHEET */}
+{showShopPopup && (
+  <div
+    className="fixed inset-0 z-[100] flex items-end
+      justify-center bg-[#07172B]/55 backdrop-blur-[2px]"
+    onClick={closeShopPopup}
+  >
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="shop-popup-title"
+      onClick={(e) => e.stopPropagation()}
+      className="w-full max-w-lg overflow-hidden
+        rounded-t-[25px] bg-white shadow-2xl
+        animate-[slideUp_0.3s_ease-out]"
+    >
+
+      {/* Popup Header */}
+      <div className="flex items-center justify-between
+        border-b border-[#E8EEF5] px-5 py-4">
+
+        <div>
+          <p className="text-[10px] font-bold uppercase
+            tracking-widest text-[#078D9B]">
+            Visiglasses Collection
+          </p>
+
+          <h3
+            id="shop-popup-title"
+            className="mt-1 text-base font-extrabold
+              text-[#102C52]"
+          >
+            {popupStep === "gender"
+              ? `${selectedType} for`
+              : `${selectedGender}'s ${selectedType}`}
+          </h3>
+        </div>
+
+        <button
+          onClick={closeShopPopup}
+          aria-label="Close shopping navigation"
+          className="flex h-9 w-9 items-center
+            justify-center rounded-full bg-[#F1F6FA]
+            text-xl text-[#334155] hover:bg-[#E2EDF5]"
+        >
+          ×
+        </button>
+      </div>
+
+      {/* STEP 1: GENDER */}
+      {popupStep === "gender" && (
+        <div className="p-5">
+
+          <p className="mb-4 text-xs text-gray-500">
+            Select your preferred collection.
+          </p>
+
+          <div className="grid grid-cols-2 gap-3">
+
+            {[
+              { name: "Men", icon: "👨" },
+              { name: "Women", icon: "👩" },
+            ].map((item) => (
+              <button
+                key={item.name}
+                onClick={() => selectGender(item.name)}
+                className="flex min-h-[115px] flex-col
+                  items-center justify-center gap-2
+                  rounded-2xl border border-[#E4EDF5]
+                  bg-[#F8FBFF] transition
+                  hover:border-[#078D9B]
+                  hover:bg-[#EAF8FC]"
+              >
+                <span className="text-4xl">
+                  {item.icon}
+                </span>
+
+                <span className="text-sm font-bold
+                  text-[#102C52]">
+                  {item.name}
+                </span>
+              </button>
+            ))}
+
+          </div>
+        </div>
+      )}
+
+      {/* STEP 2: MATERIAL */}
+      
+{/* STEP 2: MATERIAL */}
+{popupStep === "material" && (
+  <div className="p-5">
+
+    <button
+      onClick={() => setPopupStep("gender")}
+      className="mb-4 text-xs font-bold text-[#078D9B]"
+    >
+      ← Back to Gender
+    </button>
+
+    <p className="mb-4 text-xs text-gray-500">
+      Choose your preferred frame material.
+    </p>
+
+    {/* MATERIAL OPTIONS */}
+    <div className="grid grid-cols-2 gap-3">
+
+      {[
+        {
+          name: "Fiber",
+          description: "Lightweight everyday frames",
+          icon: "◉",
+        },
+        {
+          name: "Metal",
+          description: "Sleek and elegant frames",
+          icon: "◇",
+        },
+      ].map((item) => (
+        <button
+          key={item.name}
+          onClick={() => selectMaterial(item.name)}
+          className="flex min-h-[115px] flex-col
+            items-center justify-center gap-2
+            rounded-2xl border border-[#DCECF7]
+            bg-[#F5FAFF] p-3 transition
+            hover:border-[#078D9B]
+            hover:bg-[#E5F7FC]
+            hover:shadow-md"
+        >
+          <span className="text-3xl text-[#078D9B]">
+            {item.icon}
+          </span>
+
+          <span className="text-sm font-extrabold text-[#102C52]">
+            {item.name}
+          </span>
+
+          <span className="text-center text-[10px] text-gray-500">
+            {item.description}
+          </span>
+        </button>
+      ))}
+
+    </div>
+
+    {/* DIVIDER */}
+    <div className="my-4 flex items-center gap-3">
+      <div className="h-px flex-1 bg-[#E5EEF5]" />
+      <span className="text-[10px] font-semibold text-gray-400">
+        OR
+      </span>
+      <div className="h-px flex-1 bg-[#E5EEF5]" />
+    </div>
+
+    {/* VIEW ALL */}
+    <button
+      onClick={viewAll}
+      className="w-full rounded-xl border
+        border-[#DCECF7] bg-[#F7F9FC]
+        py-4 text-sm font-extrabold
+        text-[#102C52] transition
+        hover:border-[#078D9B]
+        hover:bg-[#E8F7FC]"
+    >
+      View All Collection →
+    </button>
+
+  </div>
+)}
+
+
+      {/* Bottom spacing */}
+      <div className="h-[env(safe-area-inset-bottom)] bg-white" />
+
+    </div>
+  </div>
+)}
+
+
+
 
       {/* DAY 2: Featured collections and shop by style
           will be added here. */}

@@ -33,7 +33,7 @@ const FILTERS = [
   {
     key: "frame_material",
     title: "Frame Material",
-    options: ["Metal", "Acetate", "TR90", "Plastic", "Titanium"],
+    options: ["Metal", "Acetate", "TR90", "Plastic","Fibre", "Titanium"],
   },
   {
     key: "lens_type",
