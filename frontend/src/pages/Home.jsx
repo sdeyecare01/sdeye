@@ -374,82 +374,76 @@ const closeShopPopup = () => {
   </div>
 </section>
 
-{/* FEATURED COLLECTIONS */}
-<section className="px-3 pt-5 pb-3 md:pt-8 md:pb-5">
+{/* SHOP BY CATEGORY */}
+<section className="px-3 py-5 md:py-8">
   <Container>
+    <div className="grid grid-cols-4 gap-2 sm:gap-3 md:gap-5">
 
-    {/* Heading */}
-    {/* <div className="mb-3 flex items-center justify-between md:mb-5">
-      <h2 className="text-base font-extrabold tracking-tight
-        text-[#102C52] md:text-2xl">
-        Featured Collections
-      </h2>
-
-      <button
-        onClick={() => navigate("/products")}
-        className="flex items-center gap-1 text-[10px]
-          font-bold text-[#078D9B] hover:text-[#075BA9]
-          md:text-sm"
-      >
-        View All <span>→</span>
-      </button>
-    </div> */}
-
-    {/* Category Cards */}
-    <div className="grid grid-cols-4 gap-2.5 sm:gap-3 md:gap-5">
       {categories.map((category, index) => (
         <button
           key={category.name}
           onClick={() => navigate(category.path)}
-          className={`flex h-[82px] flex-col
-            items-center justify-center gap-2
-            rounded-[14px] bg-gradient-to-br
-            ${category.color} px-1.5 py-2
-            text-white shadow-[0_5px_12px_rgba(25,75,120,0.18)]
+          className={`group flex aspect-[1.16/1] w-full
+            flex-col items-center justify-center
+            gap-1.5 overflow-hidden rounded-[13px]
+            bg-gradient-to-br ${category.color}
+            px-1 py-2 text-white
+            shadow-[0_4px_12px_rgba(25,75,120,0.18)]
             transition-all duration-300
             hover:-translate-y-1 hover:shadow-lg
             active:scale-95
-            sm:h-[95px] sm:rounded-[16px]
-            md:h-[150px] md:gap-4 md:rounded-[22px]`}
+            sm:rounded-[15px]
+            md:gap-3 md:rounded-[20px]`}
         >
-          {/* Category Icon */}
+
+          {/* Category Icons */}
           {index === 0 && (
-            <Glasses className="h-6 w-6 md:h-11 md:w-11"
-              strokeWidth={1.8} />
+            <span className="text-[45px] leading-none
+              md:text-5xl">
+              👓
+            </span>
           )}
 
           {index === 1 && (
-            <Glasses className="h-6 w-6 md:h-11 md:w-11"
-              strokeWidth={1.8} />
+            <span className="text-[45px] leading-none
+              md:text-5xl">
+              🕶️
+            </span>
           )}
 
           {index === 2 && (
             <Eye className="h-6 w-6 md:h-11 md:w-11"
-              strokeWidth={1.8} />
+              strokeWidth={1.7} />
           )}
 
           {index === 3 && (
             <Baby className="h-6 w-6 md:h-11 md:w-11"
-              strokeWidth={1.8} />
+              strokeWidth={1.7} />
           )}
 
           {/* Category Name */}
-          <span className="text-center text-[8px]
-            font-bold leading-tight sm:text-[10px]
-            md:text-base">
+          <span className="whitespace-nowrap text-center
+            text-[12px] font-extrabold leading-tight
+            tracking-tight text-white
+            sm:text-[9px] md:text-base">
             {category.name}
           </span>
+
         </button>
       ))}
-    </div>
 
+    </div>
   </Container>
 </section>
+
 {/* SHOP BY CATEGORY */}
+
+{/* FEATURED COLLECTIONS */}
 <section className="px-3 py-6 md:py-10">
   <Container>
 
-<div className="mb-3 flex items-center justify-between md:mb-5">
+    {/* Section Heading */}
+    <div className="mb-3 flex items-center justify-between md:mb-5">
       <h2 className="text-base font-extrabold tracking-tight
         text-[#102C52] md:text-2xl">
         Featured Collections
@@ -465,55 +459,101 @@ const closeShopPopup = () => {
       </button>
     </div>
 
-    <div className="grid grid-cols-2 gap-3 md:gap-6">
+    {/* Collection Banners */}
+    <div className="grid grid-cols-2 gap-3 md:gap-5">
 
-      {/* EYEGLASSES */}
-      <button
-        onClick={() => openShopPopup("Eyeglasses")}
-        className="group flex min-h-[125px] flex-col
-          items-center justify-center gap-3 rounded-2xl
-          bg-gradient-to-br from-[#12B9D7] to-[#075BA9]
-          p-4 text-white shadow-lg transition
-          hover:-translate-y-1 hover:shadow-xl
-          md:min-h-[190px] md:rounded-3xl"
-      >
-        <Glasses className="h-10 w-10 md:h-16 md:w-16"
-          strokeWidth={1.5} />
-
-        <span className="text-sm font-extrabold md:text-xl">
-          Eyeglasses
-        </span>
-
-        <span className="text-[10px] text-white/80 md:text-sm">
-          Explore Collection →
-        </span>
-      </button>
-
-      {/* SUNGLASSES */}
+      {/* TRENDY SUNGLASSES */}
       <button
         onClick={() => openShopPopup("Sunglasses")}
-        className="group flex min-h-[125px] flex-col
-          items-center justify-center gap-3 rounded-2xl
-          bg-gradient-to-br from-[#13B9B0] to-[#087B91]
-          p-4 text-white shadow-lg transition
+        className="group relative aspect-[1.78/1] w-full
+          overflow-hidden rounded-xl text-left
+          shadow-md transition-all duration-300
           hover:-translate-y-1 hover:shadow-xl
-          md:min-h-[190px] md:rounded-3xl"
+          md:rounded-2xl"
       >
-        <Glasses className="h-10 w-10 md:h-16 md:w-16"
-          strokeWidth={1.5} />
+        {/* Background Image */}
+        <img
+          src="/sunglasses-bg.png"
+          alt=""
+          className="absolute inset-0 h-full w-full
+            object-cover transition-transform duration-500
+            group-hover:scale-105"
+        />
 
-        <span className="text-sm font-extrabold md:text-xl">
-          Sunglasses
-        </span>
+        {/* Text Contrast Overlay */}
+        <div className="absolute inset-0 bg-gradient-to-r
+          from-[#003C58]/65 via-[#003C58]/15 to-transparent" />
 
-        <span className="text-[10px] text-white/80 md:text-sm">
-          Explore Collection →
-        </span>
+        {/* Content */}
+        <div className="absolute inset-0 z-10 flex
+          flex-col items-start justify-between
+          p-2.5 sm:p-3 md:p-5">
+
+          <h3 className="max-w-[90%] text-[10px]
+            font-extrabold leading-tight text-white
+            sm:text-xs md:text-xl">
+            Trendy<br />Sunglasses
+          </h3>
+
+          <span className="inline-flex items-center gap-1
+            rounded-full bg-white px-2 py-1
+            text-[8px] font-extrabold text-[#102C52]
+            shadow-sm transition group-hover:bg-[#DDF7FF]
+            sm:px-3 sm:text-[10px] md:px-4 md:py-2
+            md:text-xs">
+            Shop Now <span>→</span>
+          </span>
+        </div>
+      </button>
+
+      {/* STYLISH EYEGLASSES */}
+      <button
+        onClick={() => openShopPopup("Eyeglasses")}
+        className="group relative aspect-[1.78/1] w-full
+          overflow-hidden rounded-xl text-left
+          shadow-md transition-all duration-300
+          hover:-translate-y-1 hover:shadow-xl
+          md:rounded-2xl"
+      >
+        {/* Background Image */}
+        <img
+          src="/eyeglasses-bg.png"
+          alt=""
+          className="absolute inset-0 h-full w-full
+            object-cover transition-transform duration-500
+            group-hover:scale-105"
+        />
+
+        {/* Text Contrast Overlay */}
+        <div className="absolute inset-0 bg-gradient-to-r
+          from-[#062C50]/70 via-[#062C50]/20 to-transparent" />
+
+        {/* Content */}
+        <div className="absolute inset-0 z-10 flex
+          flex-col items-start justify-between
+          p-2.5 sm:p-3 md:p-5">
+
+          <h3 className="max-w-[90%] text-[10px]
+            font-extrabold leading-tight text-white
+            sm:text-xs md:text-xl">
+            Stylish<br />Eyeglasses
+          </h3>
+
+          <span className="inline-flex items-center gap-1
+            rounded-full bg-white px-2 py-1
+            text-[8px] font-extrabold text-[#102C52]
+            shadow-sm transition group-hover:bg-[#DDF7FF]
+            sm:px-3 sm:text-[10px] md:px-4 md:py-2
+            md:text-xs">
+            Shop Now <span>→</span>
+          </span>
+        </div>
       </button>
 
     </div>
   </Container>
 </section>
+
 
 {/* SHOPPING BOTTOM SHEET */}
 {showShopPopup && (
@@ -704,19 +744,22 @@ const closeShopPopup = () => {
       {/* Featured products - existing API integration */}
       <section className="px-3 py-6">
         <Container>
-          <div className="mb-5 flex items-center justify-between">
-            <h2 className="text-xl font-extrabold text-[#102C52]">
-              Featured Products
-            </h2>
 
-            <button
-              onClick={() => navigate("/products")}
-              className="text-sm font-bold text-[#078D9B]"
-            >
-              View All →
-            </button>
-          </div>
+        <div className="mb-3 flex items-center justify-between md:mb-5">
+              <h2 className="text-base font-extrabold tracking-tight
+                text-[#102C52] md:text-2xl">
+                Featured Products
+              </h2>
 
+              <button
+                onClick={() => navigate("/products")}
+                className="flex items-center gap-1 text-[10px]
+                  font-bold text-[#078D9B] hover:text-[#075BA9]
+                  md:text-sm"
+              >
+                View All <span>→</span>
+              </button>
+            </div>
           {loading ? (
             <p className="text-center py-10 text-gray-500">
               Loading featured products...
