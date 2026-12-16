@@ -108,19 +108,27 @@ Thank you.`;
   };
 
   return (
-    <section className="min-h-screen bg-page py-8 pb-16">
-      <div className="max-w-6xl mx-auto px-4 md:px-6">
-        <button
-          onClick={() => navigate(-1)}
-          className="mb-6 text-sm text-text-secondary hover:text-brand-teal transition"
-        >
-          ← Continue Shopping
-        </button>
+    <section className="min-h-screen bg-page py-4 pb-16">
+      <div className="max-w-6xl mx-auto px-2 md:px-6">
+           
 
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
+        <div className="flex items-center gap-5 mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-brand-navy">Your Shopping Cart</h1>
-            <p className="text-text-secondary mt-1">
+            <button
+            onClick={() => navigate(-1)}
+            aria-label="Go back"
+            className="flex shrink-0 items-center justify-center transition hover:scale-110"
+          >
+            <img
+              src="/back.png"
+              alt="Back"
+              className="h-10 w-10 object-contain"
+            />
+          </button>
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold text-brand-navy">Your Shopping Cart</h1>
+            <p className="text-text-secondary ">
               {cart.length} cart item{cart.length !== 1 ? "s" : ""}
             </p>
           </div>
