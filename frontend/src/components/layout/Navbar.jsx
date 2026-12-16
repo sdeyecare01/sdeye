@@ -238,7 +238,7 @@ export default function Navbar() {
                     : "text-text-body hover:text-brand-teal"
                 }`}
             >
-              <img src={item.image} alt="" className= "h-6 w-6 object-contain"/>
+              <img src={item.image} alt="" className= "h-8 w-8 object-contain"/>
               <span>{item.label}</span>
             </Link>
           ))}
@@ -299,7 +299,7 @@ export default function Navbar() {
               <img
                 src={item.image}
                 alt=""
-                className="h-6 w-6 object-contain"
+                className="h-8 w-8 object-contain"
               />
 
               <span className="text-[10px] font-semibold
