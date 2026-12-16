@@ -396,12 +396,17 @@ Please share the availability and ordering details.`;
   return (
     <section className="bg-page min-h-screen pt-5 pb-28 md:pb-16">
       <Container>
-        <button
-          onClick={() => navigate(-1)}
-          className="mb-5 text-sm text-text-secondary hover:text-brand-teal"
-        >
-          ← Back
-        </button>
+            <button
+              onClick={() => navigate(-1)}
+              aria-label="Go back"
+              className="flex shrink-0 items-center justify-center transition hover:scale-110"
+            >
+              <img
+                src="/back.png"
+                alt="Back"
+                className="h-10 w-10 object-contain"
+              />
+            </button>
 
         <div className="grid md:grid-cols-2 gap-8 lg:gap-14">
           {/* Product Images */}

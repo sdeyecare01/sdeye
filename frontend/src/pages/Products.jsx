@@ -536,12 +536,22 @@ export default function Products() {
           <div className="flex items-center gap-3 ">
             <button
               onClick={() => navigate(-1)}
-              className="shrink-0 text-sm font-medium text-text-secondary hover:text-brand-teal whitespace-nowrap"
+              aria-label="Go back"
+              className="flex shrink-0 items-center justify-center transition hover:scale-110"
             >
-              ← Back
+              <img
+                src="/back.png"
+                alt="Back"
+                className="h-10 w-10 object-contain"
+              />
             </button>
 
             <div className="relative flex-1 min-w-0 md:max-w-sm">
+              <img
+                src="/search.png"
+                alt="Search"
+                className="absolute right-5 top-1/2 h-8 w-8 -translate-y-1/2 object-contain"
+              />
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -552,12 +562,10 @@ export default function Products() {
                     ? "Search accessories, brands..."
                     : "Search glasses, brands, shapes..."
                 }
-                className="w-full rounded-full border border-border bg-white py-3 pl-5 pr-12 text-sm text-brand-navy outline-none focus:border-brand-teal"
+                className="w-full rounded-xl border border-border bg-white py-3 pl-5 pr-12 text-sm text-brand-navy outline-none focus:border-brand-teal"
               />
 
-              <span className="absolute right-5 top-1/2 -translate-y-1/2">
-                🔍
-              </span>
+              
             </div>
           </div>
 
