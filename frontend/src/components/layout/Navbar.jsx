@@ -122,12 +122,17 @@ export default function Navbar() {
               className="h-12 w-auto object-contain"
             />
 
-<span
-  className="text-2xl font-extrabold text-brand-navy"
-  style={{ fontFamily: "'Baloo 2', cursive" }}
->
-  Visi<span className="text-brand-teal">glasses</span>
-</span>
+            {/* <span className="text-2xl font-extrabold
+              text-brand-navy">
+              Visi<span className="text-brand-teal">glasses</span>
+            </span> */}
+            <span
+              className="text-2xl font-extrabold text-brand-navy"
+              style={{ fontFamily: "'Baloo 2', cursive" }}
+            >
+              Visi<span className="text-brand-teal">glasses</span>
+            </span>
+
           </Link>
 
           {/* DESKTOP NAVIGATION */}
@@ -210,12 +215,17 @@ export default function Navbar() {
               className="h-9 w-auto object-contain"
             />
 
-<span
-  className="text-xl font-extrabold text-brand-navy"
-  style={{ fontFamily: "'Baloo 2', cursive" }}
->
-  Visi<span className="text-brand-teal">glasses</span>
-</span>
+            {/* <span className="text-xl font-extrabold text-brand-navy">
+              Visi<span className="text-brand-teal">glasses</span>
+            </span> */}
+            <span
+              className="text-xl font-extrabold text-brand-navy"
+              style={{ fontFamily: "'Baloo 2', cursive" }}
+            >
+              Visi<span className="text-brand-teal">glasses</span>
+            </span>
+
+
           </Link>
 
           <button

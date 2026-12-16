@@ -574,31 +574,27 @@ export default function Home() {
 
                 <div className="grid grid-cols-3 gap-3">
 
-                  {[
-                    { name: "Men", icon: "👨" },
-                    { name: "Women", icon: "👩" },
-                    { name: "Kids", icon: "👩" },
-                  ].map((item) => (
-                    <button
-                      key={item.name}
-                      onClick={() => selectGender(item.name)}
-                      className="flex min-h-[115px] flex-col
-                        items-center justify-center gap-2
-                        rounded-2xl border border-border
-                        bg-page transition
-                        hover:border-brand-teal
-                        hover:bg-surface-soft"
-                    >
-                      <span className="text-4xl">
-                        {item.icon}
-                      </span>
+                {[
+                  { name: "Men", image: "/men.png" },
+                  { name: "Women", image: "/women.png" },
+                  { name: "Kids", image: "/kid.png" },
+                ].map((item) => (
+                  <button
+                    key={item.name}
+                    onClick={() => selectGender(item.name)}
+                    className="flex min-h-[115px] flex-col items-center justify-center gap-2 rounded-2xl border border-border bg-page transition hover:border-brand-teal hover:bg-surface-soft"
+                  >
+                    <img
+                      src={item.image}
+                      alt={item.name}
+                      className="h-14 w-14 object-contain"
+                    />
 
-                      <span className="text-sm font-bold
-                        text-[#102C52]">
-                        {item.name}
-                      </span>
-                    </button>
-                  ))}
+                    <span className="text-sm font-bold text-[#102C52]">
+                      {item.name}
+                    </span>
+                  </button>
+                ))}
 
                 </div>
               </div>
