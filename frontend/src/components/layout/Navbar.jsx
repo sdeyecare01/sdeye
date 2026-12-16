@@ -4,15 +4,13 @@ import { Link, useLocation } from "react-router-dom";
 import { getCart } from "../../utils/cart";
 
 const navigation = [
-  { label: "Home", path: "/", icon: "⌂" },
-  { label: "Eyeglasses", path: "/products?category=Eyeglasses", icon: "◉" },
-  { label: "Sunglasses", path: "/products?category=Sunglasses", icon: "☀" },
-  // { label: "Power Glasses", path: "/products?category=Power Glasses", icon: "◎" },
-  { label: "Kids", path: "/products?category=Kids", icon: "♡" },
-  { label: "Accessories", path: "/accessories", icon: "✧" },
-  { label: "Contact Lenses", path: "/contact-lenses", icon: "◉" },
+  { label: "Home", path: "/", image: "/home.png" },
+  { label: "Eyeglasses", path: "/products?category=Eyeglasses", image: "/eyeglasses.png" },
+  { label: "Sunglasses", path: "/products?category=Sunglasses", image: "/sunglasses.png" },
+  { label: "Kids", path: "/products?category=Kids", image: "/kids.png" },
+  { label: "Accessories", path: "/accessories", image: "/accessories.png" },
+  { label: "Contact Lenses", path: "/contact-lenses", image: "/contact-lens.png" },
 ];
-
 export default function Navbar() {
   const location = useLocation();
 
@@ -240,7 +238,7 @@ export default function Navbar() {
                     : "text-text-body hover:text-brand-teal"
                 }`}
             >
-              <span>{item.icon}</span>
+              <img src={item.image} alt="" className= "h-6 w-6 object-contain"/>
               <span>{item.label}</span>
             </Link>
           ))}
@@ -298,9 +296,11 @@ export default function Navbar() {
                     : "text-text-secondary hover:text-brand-teal"
                 }`}
             >
-              <span className="text-xl leading-none">
-                {item.icon}
-              </span>
+              <img
+                src={item.image}
+                alt=""
+                className="h-6 w-6 object-contain"
+              />
 
               <span className="text-[10px] font-semibold
                 text-center leading-tight">

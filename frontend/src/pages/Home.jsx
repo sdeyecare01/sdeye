@@ -7,32 +7,34 @@ import { getProducts, getAccessoryCategories } from "../services/productService"
 import { Eye, Baby } from "lucide-react";
 import ProductCard from "../components/common/ProductCard";
 
+
 const categories = [
   {
     name: "Eyeglasses",
-    icon: "◉",
+    image: "/eyeglasses.png",
     color: "from-[#13B9D5] to-[#0876B9]",
     path: "/products?category=Eyeglasses",
   },
   {
     name: "Sunglasses",
-    icon: "🕶",
+    image: "/sunglasses.png",
     color: "from-[#078D9B] to-[#13B9D5]",
     path: "/products?category=Sunglasses",
   },
   {
     name: "Contact Lens",
-    icon: "◉",
-    color: "from-[#102C52] to-[#0876B9]",
+    image: "/contact-lens.png",
+    color: "from-[#3979C9] to-[#075BA9]",
     path: "/contact-lenses",
   },
   {
     name: "Kids",
-    icon: "♧",
-    color: "from-[#13B9D5] to-[#078D9B]",
+    image: "/kids.png",
+    color: "from-[#18B98D] to-[#008765]",
     path: "/products?category=Kids",
   },
 ];
+
 
 function CheckItem({ children, color = "bg-cyan-600" }) {
   return (
@@ -688,6 +690,76 @@ export default function Home() {
           </div>
         </div>
       )}
+      {/* CONTACT LENSES */}
+
+<section className="px-3 pb-6 pt-2 md:pb-9">
+  <Container>
+    <div className="mb-3 flex items-end justify-between md:mb-5">
+      <div>
+        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#078D9B] md:text-xs">
+          Clear vision, more choices
+        </p>
+        <h2 className="mt-1 text-base font-extrabold tracking-tight text-[#102C52] md:text-2xl">
+          Contact Lenses
+        </h2>
+      </div>
+
+      <button
+        onClick={() => navigate("/contact-lenses")}
+        className="text-xs font-bold text-[#078D9B] transition hover:text-[#102C52] md:text-sm"
+      >
+        Explore All →
+      </button>
+    </div>
+
+    <div className="grid grid-cols-2 gap-3 md:gap-5">
+
+      {/* Power Lenses */}
+      <button
+        onClick={() => navigate("/contact-lenses")}
+        className="group relative flex min-h-[132px] items-center justify-between overflow-hidden rounded-2xl border border-[#D6EDF5] bg-cover bg-center bg-no-repeat p-4 text-left shadow-sm transition hover:-translate-y-1 hover:shadow-md md:min-h-[180px] md:p-6"
+        style={{
+          backgroundImage: "url('/power-lenses-bg.png')"
+        }}
+      >
+        <span className="relative z-10 max-w-[68%]">
+          <span className="block text-[10px] font-bold uppercase tracking-wider text-[#078D9B] md:text-xs">
+            For your prescription
+          </span>
+          <span className="mt-1 block text-sm font-extrabold text-[#102C52] md:text-xl">
+            Power Lenses
+          </span>
+          <span className="mt-2 block text-xs font-semibold text-[#087E89] transition-transform group-hover:translate-x-1 md:text-sm">
+            Explore →
+          </span>
+        </span>
+      </button>
+
+      {/* Colour Lenses */}
+      <button
+        onClick={() => navigate("/contact-lenses")}
+        className="group relative flex min-h-[132px] items-center justify-between overflow-hidden rounded-2xl border border-[#D6EDF5] bg-cover bg-center bg-no-repeat p-4 text-left shadow-sm transition hover:-translate-y-1 hover:shadow-md md:min-h-[180px] md:p-6"
+        style={{
+          backgroundImage: "url('colour-lenses-bg.png')"
+        }}
+      >
+        <span className="relative z-10 max-w-[68%]">
+          <span className="block text-[10px] font-bold uppercase tracking-wider text-[#078D9B] md:text-xs">
+            Add a touch of colour
+          </span>
+          <span className="mt-1 block text-sm font-extrabold text-[#102C52] md:text-xl">
+            Colour Lenses
+          </span>
+          <span className="mt-2 block text-xs font-semibold text-[#087E89] transition-transform group-hover:translate-x-1 md:text-sm">
+            Explore →
+          </span>
+        </span>
+      </button>
+
+    </div>
+  </Container>
+</section>
+
       {/* DYNAMIC ACCESSORY CATEGORIES */}
       {accessoryCategories.length > 0 && (
         <section className="px-3 pb-5 pt-2 md:pb-8">
@@ -741,62 +813,17 @@ export default function Home() {
         </section>
       )}
 
-      {/* CONTACT LENSES */}
-      <section className="px-3 pb-6 pt-2 md:pb-9">
-        <Container>
-          <div className="mb-3 flex items-end justify-between md:mb-5">
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#078D9B] md:text-xs">
-                Clear vision, more choices
-              </p>
-              <h2 className="mt-1 text-base font-extrabold tracking-tight text-[#102C52] md:text-2xl">
-                Contact Lenses
-              </h2>
-            </div>
-            <button
-              onClick={() => navigate("/contact-lenses")}
-              className="text-xs font-bold text-[#078D9B] transition hover:text-[#102C52] md:text-sm"
-            >
-              Explore All →
-            </button>
-          </div>
-          <div className="grid grid-cols-2 gap-3 md:gap-5">
-            <button
-              onClick={() => navigate("/contact-lenses")}
-              className="group flex min-h-[132px] items-center justify-between rounded-2xl border border-[#D6EDF5] bg-gradient-to-br from-[#E8F9FF] to-[#C8F0F8] p-4 text-left shadow-sm transition hover:-translate-y-1 hover:shadow-md md:min-h-[180px] md:p-6"
-            >
-              <span className="max-w-[68%]">
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-[#078D9B] md:text-xs">For your prescription</span>
-                <span className="mt-1 block text-sm font-extrabold text-[#102C52] md:text-xl">Power Lenses</span>
-                <span className="mt-2 block text-xs font-semibold text-[#087E89] md:text-sm">Explore →</span>
-              </span>
-              <span className="text-4xl transition-transform group-hover:scale-110 md:text-6xl">👁️</span>
-            </button>
-            <button
-              onClick={() => navigate("/contact-lenses")}
-              className="group flex min-h-[132px] items-center justify-between rounded-2xl border border-[#D6EDF5] bg-gradient-to-br from-[#EDF5FF] to-[#D7E5FF] p-4 text-left shadow-sm transition hover:-translate-y-1 hover:shadow-md md:min-h-[180px] md:p-6"
-            >
-              <span className="max-w-[68%]">
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-[#078D9B] md:text-xs">Add a touch of colour</span>
-                <span className="mt-1 block text-sm font-extrabold text-[#102C52] md:text-xl">Colour Lenses</span>
-                <span className="mt-2 block text-xs font-semibold text-[#087E89] md:text-sm">Explore →</span>
-              </span>
-              <span className="text-4xl transition-transform group-hover:scale-110 md:text-6xl">🩵</span>
-            </button>
-          </div>
-        </Container>
-      </section>
 
       {/* SHOP BY CATEGORY */}
       <section className="px-3 py-5 md:py-8">
         <Container>
           <div className="grid grid-cols-4 gap-2 sm:gap-3 md:gap-5">
 
-            {categories.map((category, index) => (
+            {categories.map((category) => (
               <button
                 key={category.name}
                 onClick={() => navigate(category.path)}
-                className={`group flex aspect-[1.16/1] w-full
+                className={`group flex aspect-[1.14/1] w-full
                   flex-col items-center justify-center
                   gap-1.5 overflow-hidden rounded-[13px]
                   bg-gradient-to-br ${category.color}
@@ -806,39 +833,28 @@ export default function Home() {
                   hover:-translate-y-1 hover:shadow-lg
                   active:scale-95
                   sm:rounded-[15px]
-                  md:gap-3 md:rounded-[20px]`}
+                  md:gap-2.5 md:rounded-[20px]`}
               >
 
-                {/* Category Icons */}
-                {index === 0 && (
-                  <span className="text-[45px] leading-none
-                    md:text-5xl">
-                    👓
-                  </span>
-                )}
-
-                {index === 1 && (
-                  <span className="text-[45px] leading-none
-                    md:text-5xl">
-                    🕶️
-                  </span>
-                )}
-
-                {index === 2 && (
-                  <Eye className="h-6 w-6 md:h-11 md:w-11"
-                    strokeWidth={1.7} />
-                )}
-
-                {index === 3 && (
-                  <Baby className="h-6 w-6 md:h-11 md:w-11"
-                    strokeWidth={1.7} />
-                )}
+                {/* Category Logo */}
+                <img
+                  src={category.image}
+                  alt=""
+                  aria-hidden="true"
+                  className="h-24 w-24 object-contain
+                    brightness-0 invert
+                    transition-transform duration-300
+                    group-hover:scale-110
+                    sm:h-36 sm:w-36
+                    md:h-36 md:w-36"
+                />
 
                 {/* Category Name */}
                 <span className="whitespace-nowrap text-center
-                  text-[12px] font-extrabold leading-tight
+                  text-[12px] font-bold leading-tight
                   tracking-tight text-white
-                  sm:text-[9px] md:text-base">
+                  sm:text-[10px]
+                  md:text-sm">
                   {category.name}
                 </span>
 
@@ -848,6 +864,7 @@ export default function Home() {
           </div>
         </Container>
       </section>
+
 
       {/* DAY 2: Featured collections and shop by style
           will be added here. */}
@@ -953,7 +970,7 @@ export default function Home() {
             bg-white p-4 shadow-2xl">
             <div className="flex items-center gap-3">
               <img
-                src="/icon-192.png"
+                src="/logo.png"
                 alt="Visiglasses"
                 className="h-11 w-11 rounded-xl"
               />
