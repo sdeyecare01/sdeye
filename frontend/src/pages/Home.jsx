@@ -34,7 +34,11 @@ const categories = [
     path: "/products?category=Kids",
   },
 ];
-
+const accessoryIcons = {
+  "Cleaning Sprays": "/cleaning-sprays.png",
+  "Solutions": "/solutions.png",
+  "Accessories": "/accessoriess.png",
+};
 
 function CheckItem({ children, color = "bg-cyan-600" }) {
   return (
@@ -803,9 +807,30 @@ export default function Home() {
                       Explore →
                     </span>
                   </span>
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#E8F8FC] text-2xl transition group-hover:scale-110">
-                    {index % 2 === 0 ? "🧴" : "✨"}
-                  </span>
+                  {/* <span className="flex h-22 w-22 shrink-0 items-center
+                    justify-center rounded-full bg-[#E8F8FC] p-2
+                    transition group-hover:scale-110 md:h-14 md:w-14">
+
+                    <img
+                      src={accessoryIcons[item.name] || "/accessoriess.png"}
+                      alt={item.name}
+                      className="h-full w-full object-contain"
+                      onError={(e) => {
+                        e.currentTarget.src = "/accessoriess.png";
+                      }}
+                    />
+
+                  </span> */}
+
+                  <img
+                      src={accessoryIcons[item.name] || "/accessoriess.png"}
+                      alt={item.name}
+                      className="flex h-14 w-14 shrink-0 items-center
+                    justify-center md:h-14 md:w-14"
+                      onError={(e) => {
+                        e.currentTarget.src = "/accessoriess.png";
+                      }}
+                    />
                 </button>
               ))}
             </div>
