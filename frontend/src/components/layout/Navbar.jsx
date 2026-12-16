@@ -299,7 +299,7 @@ export default function Navbar() {
               <img
                 src={item.image}
                 alt=""
-                className="h-8 w-8 object-contain"
+                className="h-10 w-10 object-contain"
               />
 
               <span className="text-[10px] font-semibold
