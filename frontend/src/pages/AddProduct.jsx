@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import API from "../services/api";
 import ContactLensVariants, { buildContactLensSpecifications, createDefaultVariants, getVariantTotals } from "../components/admin/ContactLensVariants";
+import { prepareProductImages } from "../utils/imageCompression";
 
 const INITIAL_FORM = {
   name: "", product_type: "eyewear", accessory_category_id: "", description: "", brand: "Visiglasses", category: "",
@@ -20,6 +21,7 @@ export default function AddProduct() {
   const initialType = validTypes.includes(searchParams.get("product_type")) ? searchParams.get("product_type") : "eyewear";
   const [form, setForm] = useState({ ...INITIAL_FORM, product_type: initialType, category: initialType === "contact_lens" ? "Contact Lenses" : "" });
   const [images, setImages] = useState([]);
+  const [imageProcessing, setImageProcessing] = useState(false);
   const [loading, setLoading] = useState(false);
   const [accessoryCategories, setAccessoryCategories] = useState([]);
   const [categoriesLoading, setCategoriesLoading] = useState(true);
@@ -45,12 +47,42 @@ export default function AddProduct() {
     if (value === "contact_lens") { setLensType("power"); setVariants(createDefaultVariants("power")); }
   };
 
+  const handleImageSelection = async (event) => {
+    const input = event.target;
+    setImages([]);
+    if (!input.files?.length) return;
+
+    setImageProcessing(true);
+    try {
+      const result = await prepareProductImages(input.files);
+      setImages(result.files);
+
+      if (result.rejected.length) {
+        alert(`These image(s) are larger than 1 MB and were not selected:\\n${result.rejected.join("\\n")}\\n\\nPlease choose images smaller than 1 MB for better upload.`);
+      }
+      if (result.files.length) {
+        const total = result.files.reduce((sum, file) => sum + file.size, 0);
+        alert(`${result.files.length} image(s) ready. Images have been optimized for upload (target approximately 280 KB each).`);
+      } else if (!result.rejected.length) {
+        alert("Please select valid JPG, PNG or WEBP images.");
+      }
+    } catch (error) {
+      console.error("Image compression error:", error);
+      alert(error.message || "Unable to compress the selected images.");
+      setImages([]);
+    } finally {
+      setImageProcessing(false);
+      input.value = "";
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     const isContact = form.product_type === "contact_lens";
     const isAccessory = form.product_type === "accessory";
     if (!form.name.trim() || (!isContact && !isAccessory && !form.category) || (isAccessory && !form.accessory_category_id)) return alert("Please complete all required fields.");
-    if (!images.length) return alert("Please upload at least one product image.");
+    if (imageProcessing) return alert("Please wait while images are being optimized.");
+    if (!images.length) return alert("Please upload at least one image smaller than 1 MB.");
     let specifications;
     if (isContact) {
       if (!variants.length) return alert("Add at least one contact lens variant.");
@@ -126,9 +158,9 @@ export default function AddProduct() {
         {form.product_type !== "contact_lens" && <><hr className="border-border" /><section><h2 className="mb-4 text-lg font-bold text-brand-navy">{form.product_type === "accessory" ? "02. Accessory Pricing & Inventory" : "03. Pricing & Inventory"}</h2><div className="grid gap-4 md:grid-cols-2"><div><label className={labelClass}>Selling Price (₹) *</label><input name="price" type="number" min="0" step="0.01" value={form.price} onChange={handleChange} className={inputClass} required /></div><div><label className={labelClass}>Original Price (₹)</label><input name="original_price" type="number" min="0" step="0.01" value={form.original_price} onChange={handleChange} className={inputClass} /></div><div><label className={labelClass}>Stock *</label><input name="stock" type="number" min="0" step="1" value={form.stock} onChange={handleChange} className={inputClass} required /></div></div></section></>}
         {form.product_type === "contact_lens" && <section className="rounded-xl border border-border p-4"><h3 className="font-bold text-brand-navy">Price & Inventory Summary</h3><p className="mt-2 text-sm text-text-secondary">Minimum variant price: ₹{getVariantTotals(variants).price.toFixed(2)} · Total variant stock: {getVariantTotals(variants).stock}</p><p className="mt-1 text-xs text-text-secondary">The backend calculates the product price and stock from the variants above.</p><div className="mt-3 max-w-sm"><label className={labelClass}>Original Price (₹), optional</label><input name="original_price" type="number" min="0" step="0.01" value={form.original_price} onChange={handleChange} className={inputClass} /></div></section>}
         {form.product_type !== "contact_lens" && <section><h2 className="mb-2 text-lg font-bold text-brand-navy">Technical Specifications</h2><p className="mb-3 text-xs text-text-secondary">Enter specifications as a valid JSON object.</p><textarea name="specifications" value={form.specifications} onChange={handleChange} rows={7} className={`${inputClass} font-mono text-xs`} /></section>}
-        <section><h2 className="mb-3 text-lg font-bold text-brand-navy">Product Images *</h2><input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={(e) => setImages(Array.from(e.target.files || []))} className={inputClass} required /><p className="mt-2 text-xs text-text-secondary">JPG, PNG and WEBP. Upload at least one image.</p>{images.length > 0 && <p className="mt-2 text-sm text-brand-teal">{images.length} image(s) selected.</p>}</section>
+        <section><h2 className="mb-3 text-lg font-bold text-brand-navy">Product Images *</h2><input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={handleImageSelection} className={inputClass} disabled={imageProcessing} /><p className="mt-2 text-xs text-text-secondary">JPG, PNG and WEBP. Images over 1 MB are rejected. Accepted images are optimized to approximately 280 KB.</p>{imageProcessing && <p className="mt-2 text-sm font-medium text-brand-teal">Optimizing images...</p>}{images.length > 0 && <p className="mt-2 text-sm text-brand-teal">{images.length} optimized image(s) ready.</p>}</section>
         <section className="space-y-3"><h2 className="text-lg font-bold text-brand-navy">Product Visibility</h2><label className="flex items-center gap-3 text-sm"><input type="checkbox" name="is_featured" checked={form.is_featured} onChange={handleChange} className="h-4 w-4 accent-brand-teal" />Featured Product</label><label className="flex items-center gap-3 text-sm"><input type="checkbox" name="is_active" checked={form.is_active} onChange={handleChange} className="h-4 w-4 accent-brand-teal" />Active Product</label></section>
-        <button type="submit" disabled={loading} className="w-full rounded-xl bg-brand-teal py-3.5 font-bold text-white transition hover:bg-brand-blue disabled:cursor-not-allowed disabled:opacity-50">{loading ? "Saving Product..." : "Add Product"}</button>
+        <button type="submit" disabled={loading || imageProcessing} className="w-full rounded-xl bg-brand-teal py-3.5 font-bold text-white transition hover:bg-brand-blue disabled:cursor-not-allowed disabled:opacity-50">{loading ? "Saving Product..." : "Add Product"}</button>
       </form>
     </div></div>
   );

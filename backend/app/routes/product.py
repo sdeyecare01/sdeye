@@ -41,7 +41,7 @@ router = APIRouter()
 
 BUCKET_NAME = "product-images"
 ALLOWED_EXTENSIONS = {"jpg", "jpeg", "png", "webp"}
-MAX_IMAGE_SIZE = 5 * 1024 * 1024
+MAX_IMAGE_SIZE = 300 * 1024
 VALID_PRODUCT_TYPES = {"eyewear", "contact_lens", "accessory"}
 
 
@@ -259,7 +259,7 @@ async def upload_product_images(
             if len(file_bytes) > MAX_IMAGE_SIZE:
                 raise HTTPException(
                     status_code=400,
-                    detail="Each image must be smaller than 5 MB",
+                    detail="Each uploaded image must be 300 KB or smaller. Please select an image under 1 MB so the frontend can compress it before upload.",
                 )
 
             content_types = {

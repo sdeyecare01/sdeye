@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import API from "../services/api";
 import ContactLensVariants, { buildContactLensSpecifications, createDefaultVariants, getVariantTotals, normalizeVariantsForForm } from "../components/admin/ContactLensVariants";
+import { prepareProductImages } from "../utils/imageCompression";
 
 const ADMIN_PATH = import.meta.env.VITE_ADMIN_SECRET_PATH;
 const inputClass = "w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm text-brand-navy outline-none focus:border-brand-teal focus:ring-1 focus:ring-brand-teal";
@@ -14,6 +15,7 @@ export default function EditProduct() {
   const navigate = useNavigate();
   const [form, setForm] = useState(null);
   const [newImages, setNewImages] = useState([]);
+  const [imageProcessing, setImageProcessing] = useState(false);
   const [existingImages, setExistingImages] = useState([]);
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(true);
@@ -66,6 +68,34 @@ export default function EditProduct() {
     if (value === "contact_lens") { setLensType("power"); setVariants(createDefaultVariants("power")); }
   };
 
+  const handleNewImageSelection = async (event) => {
+    const input = event.target;
+    setNewImages([]);
+    if (!input.files?.length) return;
+
+    setImageProcessing(true);
+    try {
+      const result = await prepareProductImages(input.files);
+      setNewImages(result.files);
+
+      if (result.rejected.length) {
+        alert(`These image(s) are larger than 1 MB and were not selected:\\n${result.rejected.join("\\n")}\\n\\nPlease choose images smaller than 1 MB for better upload.`);
+      }
+      if (result.files.length) {
+        alert(`${result.files.length} image(s) ready. Images have been optimized for upload (target approximately 280 KB each).`);
+      } else if (!result.rejected.length) {
+        alert("Please select valid JPG, PNG or WEBP images.");
+      }
+    } catch (error) {
+      console.error("Image compression error:", error);
+      alert(error.message || "Unable to compress the selected images.");
+      setNewImages([]);
+    } finally {
+      setImageProcessing(false);
+      input.value = "";
+    }
+  };
+
   const handleDeleteImage = async (imageId) => {
     if (existingImages.length <= 1) return alert("Keep at least one product image.");
     if (!window.confirm("Are you sure you want to delete this image?")) return;
@@ -83,6 +113,7 @@ export default function EditProduct() {
     const isContact = form.product_type === "contact_lens";
     const isAccessory = form.product_type === "accessory";
     if (!form.name.trim() || (!isContact && !isAccessory && !form.category) || (isAccessory && !form.accessory_category_id)) return alert("Please complete all required fields.");
+    if (imageProcessing) return alert("Please wait while images are being optimized.");
     if (!existingImages.length && !newImages.length) return alert("At least one product image is required.");
     let specifications;
     if (isContact) {
@@ -159,9 +190,9 @@ export default function EditProduct() {
         {form.product_type !== "contact_lens" ? <><hr className="border-border" /><section><h2 className="mb-4 text-lg font-bold text-brand-navy">Pricing & Inventory</h2><div className="grid gap-4 md:grid-cols-2"><div><label className={labelClass}>Selling Price (₹) *</label><input name="price" type="number" min="0" step="0.01" value={form.price ?? ""} onChange={handleChange} className={inputClass} required /></div><div><label className={labelClass}>Original Price (₹)</label><input name="original_price" type="number" min="0" step="0.01" value={form.original_price} onChange={handleChange} className={inputClass} /></div><div><label className={labelClass}>Stock *</label><input name="stock" type="number" min="0" step="1" value={form.stock} onChange={handleChange} className={inputClass} required /></div></div></section><section><h2 className="mb-2 text-lg font-bold text-brand-navy">Technical Specifications</h2><p className="mb-3 text-xs text-text-secondary">Enter specifications as a valid JSON object.</p><textarea name="specifications" value={form.specifications} onChange={handleChange} rows={7} className={`${inputClass} font-mono text-xs`} /></section></> : <section className="rounded-xl border border-border p-4"><h3 className="font-bold text-brand-navy">Price & Inventory Summary</h3><p className="mt-2 text-sm text-text-secondary">Minimum variant price: ₹{getVariantTotals(variants).price.toFixed(2)} · Total variant stock: {getVariantTotals(variants).stock}</p><p className="mt-1 text-xs text-text-secondary">The backend recalculates product price and stock from these variants.</p><div className="mt-3 max-w-sm"><label className={labelClass}>Original Price (₹), optional</label><input name="original_price" type="number" min="0" step="0.01" value={form.original_price} onChange={handleChange} className={inputClass} /></div></section>}
 
         <section><h2 className="mb-4 text-lg font-bold text-brand-navy">Existing Product Images</h2><div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">{existingImages.map((image) => <div key={image.id} className="overflow-hidden rounded-xl border border-border bg-white"><img src={image.image_url} alt={form.name} className="h-32 w-full bg-surface-muted object-cover" /><button type="button" disabled={deletingImage === image.id} onClick={() => handleDeleteImage(image.id)} className="w-full bg-red-50 px-2 py-2 text-xs font-semibold text-danger transition hover:bg-red-100 disabled:opacity-50">{deletingImage === image.id ? "Deleting..." : "Remove Image"}</button></div>)}{!existingImages.length && <p className="col-span-full text-sm text-text-secondary">No existing images.</p>}</div></section>
-        <section><h2 className="mb-3 text-lg font-bold text-brand-navy">Add More Images</h2><input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={(e) => setNewImages(Array.from(e.target.files || []))} className={inputClass} /><p className="mt-2 text-xs text-text-secondary">JPG, PNG and WEBP. Maximum 5 MB per image.</p>{newImages.length > 0 && <p className="mt-2 text-sm text-brand-teal">{newImages.length} new image(s) selected.</p>}</section>
+        <section><h2 className="mb-3 text-lg font-bold text-brand-navy">Add More Images</h2><input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={handleNewImageSelection} className={inputClass} disabled={imageProcessing} /><p className="mt-2 text-xs text-text-secondary">JPG, PNG and WEBP. Images over 1 MB are rejected. Accepted images are optimized to approximately 280 KB.</p>{imageProcessing && <p className="mt-2 text-sm font-medium text-brand-teal">Optimizing images...</p>}{newImages.length > 0 && <p className="mt-2 text-sm text-brand-teal">{newImages.length} optimized image(s) ready.</p>}</section>
         <section className="space-y-3"><h2 className="text-lg font-bold text-brand-navy">Product Visibility</h2><label className="flex items-center gap-3 text-sm"><input type="checkbox" name="is_featured" checked={form.is_featured} onChange={handleChange} className="h-4 w-4 accent-brand-teal" />Featured Product</label><label className="flex items-center gap-3 text-sm"><input type="checkbox" name="is_active" checked={form.is_active} onChange={handleChange} className="h-4 w-4 accent-brand-teal" />Active Product</label></section>
-        <button type="submit" disabled={loading} className="w-full rounded-xl bg-brand-teal py-3.5 font-bold text-white transition hover:bg-brand-blue disabled:cursor-not-allowed disabled:opacity-50">{loading ? "Updating Product..." : "Save Changes"}</button>
+        <button type="submit" disabled={loading || imageProcessing} className="w-full rounded-xl bg-brand-teal py-3.5 font-bold text-white transition hover:bg-brand-blue disabled:cursor-not-allowed disabled:opacity-50">{loading ? "Updating Product..." : "Save Changes"}</button>
       </form>
     </div></div>
   );
