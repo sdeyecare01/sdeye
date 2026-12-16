@@ -172,7 +172,14 @@ export default function Products() {
       mounted = false;
     };
   }, []);
+  // Prevent background scrolling while mobile filters are open
+  useEffect(() => {
+    document.body.style.overflow = showFilters ? "hidden" : "";
 
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [showFilters]);
   // Read category from URL
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -393,17 +400,19 @@ export default function Products() {
     (minPrice !== "" ? 1 : 0) +
     (maxPrice !== "" ? 1 : 0);
 
-  const FilterContent = () => (
+  const FilterContent = ({ showClear = true }) => (
     <div>
       <div className="mb-4 flex items-center justify-between">
         <h3 className="text-lg font-bold text-brand-navy">Filters</h3>
 
-        <button
-          onClick={clearFilters}
-          className="text-sm font-semibold text-brand-teal hover:text-brand-blue"
-        >
-          Clear All
-        </button>
+        {showClear && (
+          <button
+            onClick={clearFilters}
+            className="text-sm font-semibold text-brand-teal hover:text-brand-blue"
+          >
+            Clear All
+          </button>
+        )}
       </div>
 
       {productTypeFilter === "accessory" ? (
@@ -522,21 +531,43 @@ export default function Products() {
     <section className="min-h-screen bg-page pb-24">
       <Container>
         {/* PAGE HEADER */}
-        <div className="pt-7">
-          <button
-            onClick={() => navigate(-1)}
-            className="mb-4 text-sm font-medium text-text-secondary hover:text-brand-teal"
-          >
-            ← Back
-          </button>
+        <div className="pt-2">
+
+          <div className="flex items-center gap-3 ">
+            <button
+              onClick={() => navigate(-1)}
+              className="shrink-0 text-sm font-medium text-text-secondary hover:text-brand-teal whitespace-nowrap"
+            >
+              ← Back
+            </button>
+
+            <div className="relative flex-1 min-w-0 md:max-w-sm">
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={
+                  isContactLensMode
+                    ? "Search lenses, colours, powers..."
+                    : productTypeFilter === "accessory"
+                    ? "Search accessories, brands..."
+                    : "Search glasses, brands, shapes..."
+                }
+                className="w-full rounded-full border border-border bg-white py-3 pl-5 pr-12 text-sm text-brand-navy outline-none focus:border-brand-teal"
+              />
+
+              <span className="absolute right-5 top-1/2 -translate-y-1/2">
+                🔍
+              </span>
+            </div>
+          </div>
 
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand-teal">
+              {/* <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand-teal">
                 Discover your perfect look
-              </p>
+              </p> */}
 
-              <h1 className="mt-1 text-3xl font-bold text-brand-navy md:text-4xl">
+              <h1 className="mt-1 text-2xl font-bold text-brand-navy md:text-4xl">
                 {productTypeFilter === "accessory"
                   ? "Explore Accessories"
                   : isPowerLensMode
@@ -561,24 +592,13 @@ export default function Products() {
               </p>
             </div>
 
-            <div className="relative w-full md:max-w-sm">
-              <input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder={isContactLensMode ? "Search lenses, colours, powers..." : productTypeFilter === "accessory" ? "Search accessories, brands..." : "Search glasses, brands, shapes..."}
-                className="w-full rounded-full border border-border bg-white py-3 pl-5 pr-12 text-sm text-brand-navy outline-none focus:border-brand-teal"
-              />
-
-              <span className="absolute right-5 top-1/2 -translate-y-1/2">
-                🔍
-              </span>
-            </div>
+            
           </div>
         </div>
 
         {/* EYEWEAR CATEGORY NAVIGATION */}
         {productTypeFilter !== "accessory" && !isContactLensMode && (
-        <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {CATEGORIES.map((item) => (
             <button
               key={item}
@@ -597,7 +617,7 @@ export default function Products() {
 
         {/* CONTACT LENS COLLECTION FILTERS */}
         {isContactLensMode && (
-          <div className="mt-6 rounded-2xl border border-[#D8EAF2] bg-white p-4 md:p-5">
+          <div className="mt-4 rounded-2xl border border-[#D8EAF2] bg-white p-4 md:p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-brand-teal">
@@ -692,7 +712,7 @@ export default function Products() {
         )}
 
         {/* RESULT TOOLBAR */}
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
           <div>
             <h2 className="text-lg font-bold text-brand-navy">
               {productTypeFilter === "accessory"
@@ -717,12 +737,20 @@ export default function Products() {
 
           <div className="flex items-center gap-2">
             {!isContactLensMode && (
-              <button
-                onClick={() => setShowFilters(!showFilters)}
-                className="rounded-lg border border-border bg-white px-4 py-2.5 text-sm font-semibold text-brand-navy lg:hidden"
-              >
-                ☷ Filters {activeFilterCount > 0 && `(${activeFilterCount})`}
-              </button>
+              // <button
+              //   onClick={() => setShowFilters(!showFilters)}
+              //   className="rounded-lg border border-border bg-white px-4 py-2.5 text-sm font-semibold text-brand-navy lg:hidden"
+              // >
+              //   ☷ Filters {activeFilterCount > 0 && `(${activeFilterCount})`}
+              // </button>
+                <button
+                  type="button"
+                  onClick={() => setShowFilters(true)}
+                  className="rounded-lg border border-border bg-white px-4 py-2.5 text-sm font-semibold text-brand-navy transition hover:border-brand-teal"
+                >
+                  ☷ Filters {activeFilterCount > 0 && `(${activeFilterCount})`}
+                </button>
+
             )}
 
             <label className="flex items-center gap-2 text-sm text-text-body">
@@ -742,19 +770,81 @@ export default function Products() {
           </div>
         </div>
 
-        {/* MOBILE FILTER PANEL */}
-        {showFilters && !isContactLensMode && (
-          <div className="mt-4 rounded-xl border border-border bg-white p-4 lg:hidden">
-            <FilterContent />
 
-            <button
+        {/* MOBILE FILTER DRAWER */}
+        {showFilters && !isContactLensMode && (
+          <>
+            {/* BLURRED BACKGROUND */}
+            <div
+              className="fixed inset-0 z-[60] bg-brand-navy/45 backdrop-blur-sm lg:hidden"
               onClick={() => setShowFilters(false)}
-              className="mt-4 w-full rounded-lg bg-brand-teal py-3 font-semibold text-white transition hover:bg-brand-blue"
+              aria-label="Close filters"
+            />
+
+            {/* SLIDING FILTER SIDEBAR */}
+            <aside
+              className={`
+                fixed left-0 top-0 z-[70]
+                flex h-[100dvh] w-[88vw] max-w-sm
+                flex-col bg-white shadow-2xl
+                transition-transform duration-500
+                ease-[cubic-bezier(0.22,1,0.36,1)]
+                lg:hidden
+                ${showFilters ? "translate-x-0" : "-translate-x-full"}
+              `}
             >
-              Show {filteredProducts.length} Products
-            </button>
-          </div>
+              {/* DRAWER HEADER */}
+              <div className="flex shrink-0 items-center justify-between border-b border-border px-5 py-4">
+                <div>
+                  <h3 className="text-lg font-bold text-brand-navy">
+                    Filters
+                  </h3>
+                  <p className="mt-0.5 text-xs text-text-secondary">
+                    Find your perfect match
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setShowFilters(false)}
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-soft text-lg text-brand-navy transition hover:bg-border"
+                  aria-label="Close filters"
+                >
+                  ✕
+                </button>
+              </div>
+
+              {/* SCROLLABLE FILTER CONTENT */}
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-3">
+                <FilterContent showClear={false} />
+              </div>
+
+              {/* FIXED BOTTOM ACTIONS */}
+              <div className="shrink-0 border-t border-border bg-white px-5 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+                <div className="flex items-center gap-3">
+
+                  <button
+                    type="button"
+                    onClick={clearFilters}
+                    className="flex-1 rounded-xl border border-border bg-white py-3 text-sm font-semibold text-brand-navy transition hover:border-brand-teal hover:text-brand-teal"
+                  >
+                    Clear Filters
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowFilters(false)}
+                    className="flex-[1.4] rounded-xl bg-brand-teal py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-blue"
+                  >
+                    Apply Filters ({filteredProducts.length})
+                  </button>
+
+                </div>
+              </div>
+            </aside>
+          </>
         )}
+
 
         {/* DESKTOP FILTERS + PRODUCTS */}
         <div className={`mt-6 grid grid-cols-1 gap-7 ${isContactLensMode ? "" : "lg:grid-cols-[250px_1fr]"}`}>
