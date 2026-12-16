@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Container from "../components/common/Container";
 import { ShoppingCart, Glasses } from "lucide-react";
-import { getProducts } from "../services/productService";
+import { getProducts, getAccessoryCategories } from "../services/productService";
 import { Eye, Baby } from "lucide-react";
 import ProductCard from "../components/common/ProductCard";
 
@@ -21,10 +21,10 @@ const categories = [
     path: "/products?category=Sunglasses",
   },
   {
-    name: "Power Glasses",
+    name: "Contact Lens",
     icon: "◉",
     color: "from-[#102C52] to-[#0876B9]",
-    path: "/products?category=Power%20Glasses",
+    path: "/contact-lenses",
   },
   {
     name: "Kids",
@@ -53,6 +53,7 @@ export default function Home() {
   const navigate = useNavigate();
 
   const [products, setProducts] = useState([]);
+  const [accessoryCategories, setAccessoryCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [deferredPrompt, setDeferredPrompt] = useState(null);
@@ -88,6 +89,25 @@ export default function Home() {
 
     fetchProducts();
 
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadAccessoryCategories = async () => {
+      try {
+        const data = await getAccessoryCategories();
+        if (!cancelled) setAccessoryCategories(data);
+      } catch (err) {
+        console.error("Accessory categories loading error:", err);
+        if (!cancelled) setAccessoryCategories([]);
+      }
+    };
+
+    loadAccessoryCategories();
     return () => {
       cancelled = true;
     };
@@ -372,69 +392,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* SHOP BY CATEGORY */}
-      <section className="px-3 py-5 md:py-8">
-        <Container>
-          <div className="grid grid-cols-4 gap-2 sm:gap-3 md:gap-5">
-
-            {categories.map((category, index) => (
-              <button
-                key={category.name}
-                onClick={() => navigate(category.path)}
-                className={`group flex aspect-[1.16/1] w-full
-                  flex-col items-center justify-center
-                  gap-1.5 overflow-hidden rounded-[13px]
-                  bg-gradient-to-br ${category.color}
-                  px-1 py-2 text-white
-                  shadow-[0_4px_12px_rgba(25,75,120,0.18)]
-                  transition-all duration-300
-                  hover:-translate-y-1 hover:shadow-lg
-                  active:scale-95
-                  sm:rounded-[15px]
-                  md:gap-3 md:rounded-[20px]`}
-              >
-
-                {/* Category Icons */}
-                {index === 0 && (
-                  <span className="text-[45px] leading-none
-                    md:text-5xl">
-                    👓
-                  </span>
-                )}
-
-                {index === 1 && (
-                  <span className="text-[45px] leading-none
-                    md:text-5xl">
-                    🕶️
-                  </span>
-                )}
-
-                {index === 2 && (
-                  <Eye className="h-6 w-6 md:h-11 md:w-11"
-                    strokeWidth={1.7} />
-                )}
-
-                {index === 3 && (
-                  <Baby className="h-6 w-6 md:h-11 md:w-11"
-                    strokeWidth={1.7} />
-                )}
-
-                {/* Category Name */}
-                <span className="whitespace-nowrap text-center
-                  text-[12px] font-extrabold leading-tight
-                  tracking-tight text-white
-                  sm:text-[9px] md:text-base">
-                  {category.name}
-                </span>
-
-              </button>
-            ))}
-
-          </div>
-        </Container>
-      </section>
-
-      {/* SHOP BY CATEGORY */}
 
       {/* FEATURED COLLECTIONS */}
       <section className="px-3 py-6 md:py-10">
@@ -731,6 +688,166 @@ export default function Home() {
           </div>
         </div>
       )}
+      {/* DYNAMIC ACCESSORY CATEGORIES */}
+      {accessoryCategories.length > 0 && (
+        <section className="px-3 pb-5 pt-2 md:pb-8">
+          <Container>
+            <div className="mb-3 flex items-center justify-between md:mb-5">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#078D9B] md:text-xs">
+                  More essentials
+                </p>
+                <h2 className="mt-1 text-base font-extrabold tracking-tight text-[#102C52] md:text-2xl">
+                  Accessories
+                </h2>
+              </div>
+              <button
+                onClick={() => navigate("/accessories")}
+                className="text-xs font-bold text-[#078D9B] transition hover:text-[#102C52] md:text-sm"
+              >
+                View All →
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+              {accessoryCategories.map((item, index) => (
+                <button
+                  key={item.id}
+                  onClick={() =>
+                    navigate(
+                      `/products?product_type=accessory&accessory_category_id=${item.id}`
+                    )
+                  }
+                  className="group flex min-h-[104px] items-center justify-between gap-3 rounded-2xl border border-[#D9EDF4] bg-white px-4 py-4 text-left shadow-sm transition hover:-translate-y-1 hover:border-[#13B9D5] hover:shadow-md md:min-h-[130px] md:px-5"
+                >
+                  <span className="min-w-0">
+                    <span className="block text-[10px] font-bold uppercase tracking-wider text-[#078D9B]">
+                      Accessory
+                    </span>
+                    <span className="mt-1 block break-words text-sm font-extrabold text-[#102C52] md:text-base">
+                      {item.name}
+                    </span>
+                    <span className="mt-2 block text-xs font-semibold text-[#078D9B]">
+                      Explore →
+                    </span>
+                  </span>
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#E8F8FC] text-2xl transition group-hover:scale-110">
+                    {index % 2 === 0 ? "🧴" : "✨"}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </Container>
+        </section>
+      )}
+
+      {/* CONTACT LENSES */}
+      <section className="px-3 pb-6 pt-2 md:pb-9">
+        <Container>
+          <div className="mb-3 flex items-end justify-between md:mb-5">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#078D9B] md:text-xs">
+                Clear vision, more choices
+              </p>
+              <h2 className="mt-1 text-base font-extrabold tracking-tight text-[#102C52] md:text-2xl">
+                Contact Lenses
+              </h2>
+            </div>
+            <button
+              onClick={() => navigate("/contact-lenses")}
+              className="text-xs font-bold text-[#078D9B] transition hover:text-[#102C52] md:text-sm"
+            >
+              Explore All →
+            </button>
+          </div>
+          <div className="grid grid-cols-2 gap-3 md:gap-5">
+            <button
+              onClick={() => navigate("/contact-lenses")}
+              className="group flex min-h-[132px] items-center justify-between rounded-2xl border border-[#D6EDF5] bg-gradient-to-br from-[#E8F9FF] to-[#C8F0F8] p-4 text-left shadow-sm transition hover:-translate-y-1 hover:shadow-md md:min-h-[180px] md:p-6"
+            >
+              <span className="max-w-[68%]">
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-[#078D9B] md:text-xs">For your prescription</span>
+                <span className="mt-1 block text-sm font-extrabold text-[#102C52] md:text-xl">Power Lenses</span>
+                <span className="mt-2 block text-xs font-semibold text-[#087E89] md:text-sm">Explore →</span>
+              </span>
+              <span className="text-4xl transition-transform group-hover:scale-110 md:text-6xl">👁️</span>
+            </button>
+            <button
+              onClick={() => navigate("/contact-lenses")}
+              className="group flex min-h-[132px] items-center justify-between rounded-2xl border border-[#D6EDF5] bg-gradient-to-br from-[#EDF5FF] to-[#D7E5FF] p-4 text-left shadow-sm transition hover:-translate-y-1 hover:shadow-md md:min-h-[180px] md:p-6"
+            >
+              <span className="max-w-[68%]">
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-[#078D9B] md:text-xs">Add a touch of colour</span>
+                <span className="mt-1 block text-sm font-extrabold text-[#102C52] md:text-xl">Colour Lenses</span>
+                <span className="mt-2 block text-xs font-semibold text-[#087E89] md:text-sm">Explore →</span>
+              </span>
+              <span className="text-4xl transition-transform group-hover:scale-110 md:text-6xl">🩵</span>
+            </button>
+          </div>
+        </Container>
+      </section>
+
+      {/* SHOP BY CATEGORY */}
+      <section className="px-3 py-5 md:py-8">
+        <Container>
+          <div className="grid grid-cols-4 gap-2 sm:gap-3 md:gap-5">
+
+            {categories.map((category, index) => (
+              <button
+                key={category.name}
+                onClick={() => navigate(category.path)}
+                className={`group flex aspect-[1.16/1] w-full
+                  flex-col items-center justify-center
+                  gap-1.5 overflow-hidden rounded-[13px]
+                  bg-gradient-to-br ${category.color}
+                  px-1 py-2 text-white
+                  shadow-[0_4px_12px_rgba(25,75,120,0.18)]
+                  transition-all duration-300
+                  hover:-translate-y-1 hover:shadow-lg
+                  active:scale-95
+                  sm:rounded-[15px]
+                  md:gap-3 md:rounded-[20px]`}
+              >
+
+                {/* Category Icons */}
+                {index === 0 && (
+                  <span className="text-[45px] leading-none
+                    md:text-5xl">
+                    👓
+                  </span>
+                )}
+
+                {index === 1 && (
+                  <span className="text-[45px] leading-none
+                    md:text-5xl">
+                    🕶️
+                  </span>
+                )}
+
+                {index === 2 && (
+                  <Eye className="h-6 w-6 md:h-11 md:w-11"
+                    strokeWidth={1.7} />
+                )}
+
+                {index === 3 && (
+                  <Baby className="h-6 w-6 md:h-11 md:w-11"
+                    strokeWidth={1.7} />
+                )}
+
+                {/* Category Name */}
+                <span className="whitespace-nowrap text-center
+                  text-[12px] font-extrabold leading-tight
+                  tracking-tight text-white
+                  sm:text-[9px] md:text-base">
+                  {category.name}
+                </span>
+
+              </button>
+            ))}
+
+          </div>
+        </Container>
+      </section>
 
       {/* DAY 2: Featured collections and shop by style
           will be added here. */}

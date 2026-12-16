@@ -1,5 +1,6 @@
 
 import { createClient } from "@supabase/supabase-js";
+import API from "./api";
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -55,4 +56,11 @@ export const getProductById = async (id) => {
   }
 
   return data;
+};
+
+
+// Fetch active accessory categories from the public FastAPI endpoint.
+export const getAccessoryCategories = async () => {
+  const { data } = await API.get("/accessory-categories");
+  return Array.isArray(data) ? data : [];
 };

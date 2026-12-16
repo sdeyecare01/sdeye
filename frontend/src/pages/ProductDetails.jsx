@@ -5,6 +5,7 @@ import Container from "../components/common/Container";
 import {
   getProductById,
   getProducts,
+  getAccessoryCategories,
 } from "../services/productService";
 import { addToCart } from "../utils/cart";
 
@@ -42,10 +43,17 @@ export default function ProductDetails() {
 
   const [product, setProduct] = useState(null);
   const [relatedProducts, setRelatedProducts] = useState([]);
+  const [accessoryCategories, setAccessoryCategories] = useState([]);
   const [selectedImage, setSelectedImage] = useState("");
   const [selectedColor, setSelectedColor] = useState("");
   const [selectedSize, setSelectedSize] = useState("");
   const [quantity, setQuantity] = useState(1);
+  const [selectedODVariant, setSelectedODVariant] = useState(null);
+  const [selectedOSVariant, setSelectedOSVariant] = useState(null);
+  const [odQuantity, setOdQuantity] = useState(1);
+  const [osQuantity, setOsQuantity] = useState(1);
+  const [includeOD, setIncludeOD] = useState(true);
+  const [includeOS, setIncludeOS] = useState(true);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -63,6 +71,12 @@ export default function ProductDetails() {
       setSelectedColor("");
       setSelectedSize("");
       setQuantity(1);
+      setSelectedODVariant(null);
+      setSelectedOSVariant(null);
+      setOdQuantity(1);
+      setOsQuantity(1);
+      setIncludeOD(true);
+      setIncludeOS(true);
 
       try {
         const data = await getProductById(id);
@@ -70,6 +84,22 @@ export default function ProductDetails() {
 
         setProduct(data);
         setSelectedImage(data.images?.[0]?.image_url || "");
+        if (data.product_type === "accessory") {
+          try {
+            const categoryData = await getAccessoryCategories();
+            if (!cancelled) setAccessoryCategories(Array.isArray(categoryData) ? categoryData : []);
+          } catch (categoryError) {
+            console.warn("Accessory category lookup failed:", categoryError);
+          }
+        }
+        if (data.product_type === "contact_lens") {
+          const variants = Array.isArray(data.specifications?.variants)
+            ? data.specifications.variants
+            : [];
+          const firstAvailable = variants.find((variant) => Number(variant.stock) > 0) || null;
+          setSelectedODVariant(firstAvailable);
+          setSelectedOSVariant(firstAvailable);
+        }
 
         const allProducts = await getProducts();
         if (cancelled) return;
@@ -79,6 +109,7 @@ export default function ProductDetails() {
             .filter(
               (item) =>
                 item.id !== data.id &&
+                item.product_type === data.product_type &&
                 item.category === data.category
             )
             .slice(0, 8)
@@ -127,8 +158,24 @@ export default function ProductDetails() {
   const specifications =
     product?.specifications &&
     typeof product.specifications === "object"
-      ? Object.entries(product.specifications)
+      ? Object.entries(product.specifications).filter(
+          ([key]) => key !== "variants"
+        )
       : [];
+
+  const contactLensSpecifications =
+    product?.product_type === "contact_lens" &&
+    product?.specifications &&
+    typeof product.specifications === "object"
+      ? product.specifications
+      : null;
+
+  const contactLensVariants = Array.isArray(contactLensSpecifications?.variants)
+    ? contactLensSpecifications.variants
+    : [];
+
+  const isPowerContactLens = contactLensSpecifications?.lens_type === "power";
+  const isColourContactLens = contactLensSpecifications?.lens_type === "colour";
 
   const price = Number(product?.price || 0);
   const originalPrice = Number(product?.original_price || 0);
@@ -137,15 +184,85 @@ export default function ProductDetails() {
     ? Math.round(((originalPrice - price) / originalPrice) * 100)
     : 0;
 
+  const isContactLens = product?.product_type === "contact_lens";
+  const isAccessory = product?.product_type === "accessory";
+  const accessoryCategoryName =
+    accessoryCategories.find(
+      (category) => String(category.id) === String(product?.accessory_category_id)
+    )?.name || product?.category || "Accessories";
+
+  const getVariantLabel = (variant) => {
+    if (!variant) return "Not selected";
+    if (isPowerContactLens) return `Power ${variant.power}`;
+    return `${variant.colour} · ${variant.power_type} · Power ${variant.power}`;
+  };
+
+  const selectedEyeLines = [
+    includeOD ? { eye: "OD", variant: selectedODVariant, quantity: odQuantity } : null,
+    includeOS ? { eye: "OS", variant: selectedOSVariant, quantity: osQuantity } : null,
+  ].filter(Boolean);
+
+  const contactLensTotal = selectedEyeLines.reduce(
+    (sum, line) => sum + Number(line.variant?.price || 0) * Number(line.quantity || 0),
+    0
+  );
+
+  const hasValidContactLensSelection =
+    selectedEyeLines.length > 0 &&
+    selectedEyeLines.every(
+      (line) =>
+        line.variant &&
+        Number(line.variant.stock) >= Number(line.quantity) &&
+        Number(line.quantity) >= 1
+    );
+
+  const addContactLensSelectionsToCart = () => {
+    selectedEyeLines.forEach(({ eye, variant, quantity: eyeQuantity }) => {
+      const variantKey = isPowerContactLens
+        ? `power:${variant.power}`
+        : `colour:${variant.colour}|${variant.power_type}|${variant.power}`;
+
+      addToCart({
+        id: product.id,
+        name: product.name,
+        brand: product.brand || "",
+        image: selectedImage,
+        product_type: "contact_lens",
+        eye,
+        lens_type: contactLensSpecifications?.lens_type || "",
+        variant_key: variantKey,
+        variant: {
+          colour: variant.colour || "",
+          power_type: variant.power_type || "",
+          power: variant.power ?? "",
+          price: Number(variant.price || 0),
+          stock: Number(variant.stock || 0),
+        },
+        price: Number(variant.price || 0),
+        quantity: Number(eyeQuantity),
+      });
+    });
+  };
+
   const handleAddToCart = () => {
     if (!product) return;
+
+    if (isContactLens) {
+      if (!hasValidContactLensSelection) {
+        alert("Select an in-stock variant and valid quantity for at least one eye.");
+        return;
+      }
+      addContactLensSelectionsToCart();
+      alert("Contact lens selection added to cart!");
+      return;
+    }
 
     if (product.stock <= 0) {
       alert("This product is currently out of stock.");
       return;
     }
 
-    const item = {
+    const added = addToCart({
       id: product.id,
       name: product.name,
       price,
@@ -153,22 +270,78 @@ export default function ProductDetails() {
       size: selectedSize || "Standard",
       color: selectedColor || "Default",
       quantity,
-    };
+      product_type: product.product_type || "eyewear",
+      accessory_category_id: product.accessory_category_id || null,
+      category: isAccessory ? accessoryCategoryName : (product.category || ""),
+      stock: isAccessory ? Number(product.stock || 0) : undefined,
+    });
 
-    addToCart(item);
-    alert("Added to cart successfully!");
+    if (!added && isAccessory) {
+      alert("This accessory is currently out of stock.");
+      return;
+    }
+
+    alert(isAccessory ? "Accessory added to cart successfully!" : "Added to cart successfully!");
   };
 
   const handleWhatsAppOrder = () => {
     if (!product) return;
 
-    if (product.stock <= 0) {
-      alert("This product is currently out of stock.");
-      return;
-    }
+    let message = "";
 
-    const message = `
-Hello Visiglasses,
+    if (isContactLens) {
+      if (!hasValidContactLensSelection) {
+        alert("Select an in-stock variant and valid quantity for at least one eye.");
+        return;
+      }
+
+      const lines = selectedEyeLines.map(({ eye, variant, quantity: eyeQuantity }) => {
+        const label = getVariantLabel(variant);
+        const lineTotal = Number(variant.price) * Number(eyeQuantity);
+        return `${eye} (${eye === "OD" ? "Right Eye" : "Left Eye"})
+Variant: ${label}
+Quantity: ${eyeQuantity}
+Unit Price: ₹${formatPrice(variant.price)}
+Subtotal: ₹${formatPrice(lineTotal)}`;
+      }).join("\n\n");
+
+      message = `Hello Visiglasses,
+
+I would like to order contact lenses:
+
+Product: ${product.name}
+Brand: ${product.brand || "Not specified"}
+
+${lines}
+
+Total Amount: ₹${formatPrice(contactLensTotal)}
+
+Product Link: ${window.location.origin}/product/${product.id}
+
+Please confirm availability and ordering details.`;
+    } else {
+      if (product.stock <= 0) {
+        alert("This product is currently out of stock.");
+        return;
+      }
+
+      message = isAccessory
+        ? `Hello Visiglasses,
+
+I would like to order this accessory:
+
+Product: ${product.name}
+Brand: ${product.brand || "Not specified"}
+Category: ${accessoryCategoryName}
+Quantity: ${quantity}
+Unit Price: ₹${formatPrice(price)}
+Total: ₹${formatPrice(price * quantity)}
+Availability: ${isOutOfStock ? "Out of stock" : "Please confirm"}
+
+Product Link: ${window.location.origin}/product/${product.id}
+
+Please confirm availability and ordering details.`
+        : `Hello Visiglasses,
 
 I would like to order this eyewear product:
 
@@ -187,13 +360,10 @@ Total: ₹${price * quantity}
 
 Product Link: ${window.location.origin}/product/${product.id}
 
-Please share the availability and ordering details.
-`;
+Please share the availability and ordering details.`;
+    }
 
-    const whatsappURL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-      message
-    )}`;
-
+    const whatsappURL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
     window.open(whatsappURL, "_blank", "noopener,noreferrer");
   };
 
@@ -215,7 +385,7 @@ Please share the availability and ordering details.
           onClick={() => navigate("/products")}
           className="bg-brand-teal hover:bg-brand-blue text-white px-6 py-3 rounded-full transition"
         >
-          Browse Eyewear
+          Browse Products
         </button>
       </div>
     );
@@ -293,10 +463,10 @@ Please share the availability and ordering details.
             {/* Price */}
             <div className="flex items-center flex-wrap gap-3">
               <span className="text-3xl font-bold text-brand-navy">
-                ₹{formatPrice(price)}
+                ₹{formatPrice(isContactLens ? contactLensTotal : price)}
               </span>
 
-              {hasDiscount && (
+              {!isContactLens && hasDiscount && (
                 <>
                   <span className="text-lg text-text-secondary line-through">
                     ₹{formatPrice(originalPrice)}
@@ -308,6 +478,175 @@ Please share the availability and ordering details.
               )}
             </div>
 
+            {contactLensSpecifications && (
+              <div className="rounded-2xl border border-[#D8EAF2] bg-white p-4 md:p-5">
+                <div className="mb-3">
+                  <p className="text-xs font-bold uppercase tracking-wider text-brand-teal">
+                    Contact lens options
+                  </p>
+                  <h2 className="mt-1 text-base font-bold text-brand-navy">
+                    {isPowerContactLens ? "Available Prescription Powers" : "Available Colours & Powers"}
+                  </h2>
+                  <p className="mt-1 text-xs text-text-secondary">
+                    Prices and stock are listed separately for each variant. Product starting price is shown above.
+                  </p>
+                </div>
+
+                <div className="space-y-2">
+                  {contactLensVariants.map((variant, index) => (
+                    <div
+                      key={`${variant.colour || "power"}-${variant.power_type || ""}-${variant.power}-${index}`}
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface-soft/50 p-3"
+                    >
+                      <div className="min-w-0">
+                        {isPowerContactLens ? (
+                          <p className="font-semibold text-brand-navy">
+                            Power {variant.power}
+                          </p>
+                        ) : (
+                          <>
+                            <p className="font-semibold text-brand-navy">
+                              {variant.colour}
+                            </p>
+                            <p className="mt-0.5 text-xs capitalize text-text-secondary">
+                              {variant.power_type} · Power {variant.power}
+                            </p>
+                          </>
+                        )}
+                        <p className="mt-1 text-xs text-text-secondary">
+                          {Number(variant.stock) > 0
+                            ? `${variant.stock} available`
+                            : "Out of stock"}
+                        </p>
+                      </div>
+                      <p className="font-bold text-brand-teal">
+                        ₹{formatPrice(variant.price)}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {contactLensSpecifications && (
+              <div className="space-y-4 rounded-2xl border border-border bg-white p-4 md:p-5">
+                <div>
+                  <h2 className="font-bold text-brand-navy">Prescription selection</h2>
+                  <p className="mt-1 text-xs text-text-secondary">
+                    Select the right and left eye independently. You can choose different powers, colours and quantities.
+                  </p>
+                </div>
+
+                {[
+                  {
+                    eye: "OD",
+                    description: "Right Eye",
+                    enabled: includeOD,
+                    setEnabled: setIncludeOD,
+                    selected: selectedODVariant,
+                    setSelected: setSelectedODVariant,
+                    quantity: odQuantity,
+                    setQuantity: setOdQuantity,
+                  },
+                  {
+                    eye: "OS",
+                    description: "Left Eye",
+                    enabled: includeOS,
+                    setEnabled: setIncludeOS,
+                    selected: selectedOSVariant,
+                    setSelected: setSelectedOSVariant,
+                    quantity: osQuantity,
+                    setQuantity: setOsQuantity,
+                  },
+                ].map((eye) => {
+                  const selectedIndex = contactLensVariants.findIndex(
+                    (variant) => variant === eye.selected
+                  );
+                  const availableStock = Number(eye.selected?.stock || 0);
+                  return (
+                    <div key={eye.eye} className="rounded-xl border border-border p-3 space-y-3">
+                      <div className="flex items-center justify-between gap-3">
+                        <div>
+                          <p className="font-semibold text-brand-navy">{eye.eye} · {eye.description}</p>
+                          <p className="text-xs text-text-secondary">Select this eye for your order</p>
+                        </div>
+                        <label className="flex items-center gap-2 text-sm font-medium text-brand-navy">
+                          <input
+                            type="checkbox"
+                            checked={eye.enabled}
+                            onChange={(event) => eye.setEnabled(event.target.checked)}
+                            className="h-4 w-4 accent-[#087E89]"
+                          />
+                          Include
+                        </label>
+                      </div>
+
+                      {eye.enabled && (
+                        <>
+                          <select
+                            value={selectedIndex >= 0 ? String(selectedIndex) : ""}
+                            onChange={(event) => {
+                              const next = contactLensVariants[Number(event.target.value)] || null;
+                              eye.setSelected(next);
+                              eye.setQuantity(1);
+                            }}
+                            className="w-full rounded-lg border border-border bg-white px-3 py-3 text-sm text-brand-navy"
+                          >
+                            <option value="" disabled>Select {isPowerContactLens ? "power" : "colour and power"}</option>
+                            {contactLensVariants.map((variant, index) => {
+                              const label = isPowerContactLens
+                                ? `Power ${variant.power}`
+                                : `${variant.colour} · ${variant.power_type} · Power ${variant.power}`;
+                              return (
+                                <option key={`${label}-${index}`} value={index} disabled={Number(variant.stock) <= 0}>
+                                  {label} — ₹{formatPrice(variant.price)} ({variant.stock} in stock)
+                                </option>
+                              );
+                            })}
+                          </select>
+
+                          <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div className="flex items-center gap-3">
+                              <button
+                                type="button"
+                                onClick={() => eye.setQuantity((value) => Math.max(1, value - 1))}
+                                disabled={eye.quantity <= 1}
+                                className="h-9 w-9 rounded-lg border border-border text-brand-navy disabled:opacity-40"
+                              >−</button>
+                              <span className="min-w-5 text-center font-semibold text-brand-navy">{eye.quantity}</span>
+                              <button
+                                type="button"
+                                onClick={() => eye.setQuantity((value) => Math.min(availableStock || 1, value + 1))}
+                                disabled={!eye.selected || eye.quantity >= availableStock}
+                                className="h-9 w-9 rounded-lg border border-border text-brand-navy disabled:opacity-40"
+                              >+</button>
+                              <span className="text-xs text-text-secondary">Qty</span>
+                            </div>
+                            <div className="text-right">
+                              <p className="text-xs text-text-secondary">Eye subtotal</p>
+                              <p className="font-bold text-brand-teal">
+                                ₹{formatPrice(Number(eye.selected?.price || 0) * eye.quantity)}
+                              </p>
+                            </div>
+                          </div>
+                          {eye.selected && (
+                            <p className="text-xs text-text-secondary">
+                              {getVariantLabel(eye.selected)} · {availableStock} available
+                            </p>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  );
+                })}
+
+                <div className="flex items-center justify-between border-t border-border pt-3">
+                  <span className="font-semibold text-brand-navy">Selected total</span>
+                  <span className="text-xl font-bold text-brand-teal">₹{formatPrice(contactLensTotal)}</span>
+                </div>
+              </div>
+            )}
+
             {product.rating > 0 && (
               <p className="text-sm text-text-body">
                 ★ {product.rating}
@@ -318,32 +657,30 @@ Please share the availability and ordering details.
             )}
 
             <p className="text-text-body leading-relaxed whitespace-pre-line">
-              {product.description || "Explore this eyewear style from Visiglasses."}
+              {product.description ||
+                  (isContactLens
+                    ? "Explore this contact lens collection from Visiglasses."
+                    : isAccessory
+                    ? "Explore this everyday eyewear-care essential from Visiglasses."
+                    : "Explore this eyewear style from Visiglasses.")}
             </p>
 
             <div className="border-t border-b border-border py-4 space-y-3">
-              {[
-                ["Frame Type", product.frame_type],
-                ["Frame Shape", product.frame_shape],
-                ["Frame Material", product.frame_material],
-                ["Lens Type", product.lens_type],
-              ]
+              {(isAccessory
+                ? [["Product Type", "Accessory"], ["Category", accessoryCategoryName], ["Availability", isOutOfStock ? "Out of stock" : "In stock"]]
+                : [["Frame Type", product.frame_type], ["Frame Shape", product.frame_shape], ["Frame Material", product.frame_material], ["Lens Type", product.lens_type]]
+              )
                 .filter(([, value]) => value)
                 .map(([label, value]) => (
-                  <div
-                    key={label}
-                    className="flex justify-between gap-4 text-sm"
-                  >
+                  <div key={label} className="flex justify-between gap-4 text-sm">
                     <span className="text-text-secondary">{label}</span>
-                    <span className="font-medium text-brand-navy text-right">
-                      {value}
-                    </span>
+                    <span className="font-medium text-brand-navy text-right">{value}</span>
                   </div>
                 ))}
             </div>
 
             {/* Frame Colors */}
-            {colors.length > 0 && (
+            {!isAccessory && colors.length > 0 && (
               <div>
                 <p className="font-semibold text-brand-navy mb-3">
                   Frame Colour
@@ -374,7 +711,7 @@ Please share the availability and ordering details.
             )}
 
             {/* Available Sizes */}
-            {sizes.length > 0 && (
+            {!isAccessory && sizes.length > 0 && (
               <div>
                 <p className="font-semibold text-brand-navy mb-3">
                   Frame Size
@@ -405,7 +742,7 @@ Please share the availability and ordering details.
             )}
 
             {/* Lens Features */}
-            {lensFeatures.length > 0 && (
+            {!isAccessory && lensFeatures.length > 0 && (
               <div>
                 <p className="font-semibold text-brand-navy mb-3">
                   Lens Features
@@ -427,7 +764,7 @@ Please share the availability and ordering details.
             {specifications.length > 0 && (
               <div>
                 <p className="font-semibold text-brand-navy mb-3">
-                  Product Specifications
+                  {isAccessory ? "Accessory Specifications" : "Product Specifications"}
                 </p>
                 <div className="rounded-xl border border-border divide-y divide-border">
                   {specifications.map(([key, value]) => (
@@ -448,7 +785,7 @@ Please share the availability and ordering details.
             )}
 
             {/* Quantity */}
-            <div>
+            {!isContactLens && <div>
               <p className="font-semibold text-brand-navy mb-2">Quantity</p>
               <div className="flex items-center gap-3">
                 <button
@@ -477,13 +814,13 @@ Please share the availability and ordering details.
                     : `${product.stock} available`}
                 </span>
               </div>
-            </div>
+            </div>}
 
             {/* Actions */}
             <div className="hidden md:flex gap-3 pt-2">
               <button
                 onClick={handleAddToCart}
-                disabled={isOutOfStock}
+                disabled={isContactLens ? !hasValidContactLensSelection : isOutOfStock}
                 className="flex-1 border border-brand-teal text-brand-teal font-semibold py-3 rounded-full hover:bg-surface-soft disabled:opacity-50"
               >
                 Add to Cart
@@ -491,15 +828,15 @@ Please share the availability and ordering details.
 
               <button
                 onClick={handleWhatsAppOrder}
-                disabled={isOutOfStock}
+                disabled={isContactLens ? !hasValidContactLensSelection : isOutOfStock}
                 className="flex-1 bg-brand-teal hover:bg-brand-blue text-white font-semibold py-3 rounded-full disabled:opacity-50"
               >
-                Order on WhatsApp
+                {isAccessory ? "Order Accessory on WhatsApp" : "Order on WhatsApp"}
               </button>
             </div>
 
             <div className="text-sm text-text-secondary space-y-2 pt-3">
-              <p>✓ Quality eyewear collection</p>
+              <p>{isAccessory ? "✓ Everyday eyewear-care essentials" : "✓ Quality eyewear collection"}</p>
               <p>✓ Contact us for product and lens assistance</p>
               <p>✓ Order directly through WhatsApp</p>
             </div>
@@ -550,9 +887,9 @@ Please share the availability and ordering details.
         <div className="max-w-2xl mx-auto flex items-center gap-3">
           <div className="min-w-0">
             <p className="font-bold text-brand-navy">
-              ₹{formatPrice(price)}
+              ₹{formatPrice(isContactLens ? contactLensTotal : price)}
             </p>
-            {hasDiscount && (
+            {!isContactLens && hasDiscount && (
               <p className="text-xs text-text-secondary line-through">
                 ₹{formatPrice(originalPrice)}
               </p>
@@ -561,7 +898,7 @@ Please share the availability and ordering details.
 
           <button
             onClick={handleAddToCart}
-            disabled={isOutOfStock}
+            disabled={isContactLens ? !hasValidContactLensSelection : isOutOfStock}
             className="flex-1 border border-brand-teal text-brand-teal font-semibold py-3 rounded-full disabled:opacity-50"
           >
             Add to Cart
@@ -569,7 +906,7 @@ Please share the availability and ordering details.
 
           <button
             onClick={handleWhatsAppOrder}
-            disabled={isOutOfStock}
+            disabled={isContactLens ? !hasValidContactLensSelection : isOutOfStock}
             className="flex-1 bg-brand-teal text-white font-semibold py-3 rounded-full disabled:opacity-50"
           >
             Order Now

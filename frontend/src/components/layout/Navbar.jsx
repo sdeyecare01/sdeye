@@ -7,8 +7,10 @@ const navigation = [
   { label: "Home", path: "/", icon: "⌂" },
   { label: "Eyeglasses", path: "/products?category=Eyeglasses", icon: "◉" },
   { label: "Sunglasses", path: "/products?category=Sunglasses", icon: "☀" },
-  { label: "Power Glasses", path: "/products?category=Power Glasses", icon: "◎" },
+  // { label: "Power Glasses", path: "/products?category=Power Glasses", icon: "◎" },
   { label: "Kids", path: "/products?category=Kids", icon: "♡" },
+  { label: "Accessories", path: "/accessories", icon: "✧" },
+  { label: "Contact Lenses", path: "/contact-lenses", icon: "◉" },
 ];
 
 export default function Navbar() {
@@ -55,6 +57,14 @@ export default function Navbar() {
   }, [menuOpen]);
 
   const isActive = (item) => {
+    if (item.path === "/contact-lenses") {
+      return location.pathname === "/contact-lenses";
+    }
+
+    if (item.path === "/accessories") {
+      return location.pathname === "/accessories";
+    }
+
     if (item.path === "/") {
       return location.pathname === "/";
     }
@@ -277,7 +287,7 @@ export default function Navbar() {
 
         <div className="grid grid-cols-5 h-[68px]">
 
-          {navigation.map((item) => (
+          {navigation.filter((item) => item.label !== "Accessories").map((item) => (
             <Link
               key={item.label}
               to={item.path}

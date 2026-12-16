@@ -1,3 +1,4 @@
+
 from sqlalchemy import (
     Column,
     Integer,
@@ -5,9 +6,12 @@ from sqlalchemy import (
     Text,
     Numeric,
     Boolean,
-    JSON
+    JSON,
+    ForeignKey,
+    text,
 )
 from sqlalchemy.orm import relationship
+
 from app.database import Base
 
 
@@ -22,6 +26,29 @@ class Product(Base):
     brand = Column(String(100), nullable=True)
     category = Column(String(100), nullable=False)
     gender = Column(String(50), nullable=True)
+
+    # Product classification
+    product_type = Column(
+        String(30),
+        nullable=False,
+        default="eyewear",
+        server_default=text("'eyewear'"),
+    )
+
+    # Optional accessory category
+    accessory_category_id = Column(
+        Integer,
+        ForeignKey(
+            "accessory_categories.id",
+            ondelete="RESTRICT",
+        ),
+        nullable=True,
+    )
+
+    accessory_category = relationship(
+        "AccessoryCategory",
+        back_populates="products",
+    )
 
     # Pricing
     price = Column(Numeric(10, 2), nullable=False)
@@ -41,6 +68,7 @@ class Product(Base):
     sizes = Column(JSON, default=list, nullable=False)
 
     # Technical specifications
+    # Contact lens variants are stored here.
     specifications = Column(JSON, default=dict, nullable=False)
 
     # Inventory and product visibility
@@ -56,5 +84,5 @@ class Product(Base):
     images = relationship(
         "ProductImage",
         back_populates="product",
-        cascade="all, delete-orphan"
+        cascade="all, delete-orphan",
     )

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Container from "../components/common/Container";
 import ProductCard from "../components/common/ProductCard";
-import { getProducts } from "../services/productService";
+import { getAccessoryCategories, getProducts } from "../services/productService";
 
 const CATEGORIES = [
   "Eyeglasses",
@@ -80,8 +80,27 @@ function FilterSection({ title, options, selected, onChange }) {
 export default function Products() {
   const location = useLocation();
   const navigate = useNavigate();
+  const routeParams = new URLSearchParams(location.search);
+  const productTypeFilter = routeParams.get("product_type") || "";
+  const accessoryCategoryId = routeParams.get("accessory_category_id") || "";
+  const contactLensType = (routeParams.get("contact_lens_type") || "").toLowerCase();
+  const contactLensPowerType = (routeParams.get("contact_lens_power_type") || "").toLowerCase();
+  const isContactLensMode = productTypeFilter === "contact_lens";
+  const isPowerLensMode = isContactLensMode && contactLensType === "power";
+  const isColourLensMode = isContactLensMode && contactLensType === "colour";
+
+  const getLensSpecifications = (product) =>
+    product?.specifications && typeof product.specifications === "object"
+      ? product.specifications
+      : {};
+
+  const getLensVariants = (product) => {
+    const variants = getLensSpecifications(product).variants;
+    return Array.isArray(variants) ? variants : [];
+  };
 
   const [products, setProducts] = useState([]);
+  const [accessoryCategories, setAccessoryCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -103,8 +122,26 @@ export default function Products() {
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
 
+  const selectedAccessoryCategory = accessoryCategories.find(
+    (item) => String(item.id) === accessoryCategoryId
+  );
+
   useEffect(() => {
     let mounted = true;
+
+    const loadAccessoryCategories = async () => {
+      try {
+        const data = await getAccessoryCategories();
+        if (mounted) {
+          setAccessoryCategories(Array.isArray(data) ? data : []);
+        }
+      } catch (err) {
+        console.error("Accessory categories loading error:", err);
+        if (mounted) setAccessoryCategories([]);
+      }
+    };
+
+    loadAccessoryCategories();
 
     const loadProducts = async () => {
       try {
@@ -200,7 +237,13 @@ export default function Products() {
       frame_colors: [],
     });
 
-    navigate("/products", { replace: true });
+    if (isContactLensMode) {
+      const params = new URLSearchParams({ product_type: "contact_lens" });
+      if (contactLensType) params.set("contact_lens_type", contactLensType);
+      navigate(`/products?${params.toString()}`, { replace: true });
+    } else {
+      navigate("/products", { replace: true });
+    }
   };
 
   // Derive filter options from actual database products
@@ -225,6 +268,36 @@ export default function Products() {
 
   const filteredProducts = useMemo(() => {
     let result = [...products];
+    if (productTypeFilter) {
+      result = result.filter(
+        (product) => (product.product_type || "eyewear") === productTypeFilter
+      );
+    }
+
+    if (accessoryCategoryId) {
+      result = result.filter(
+        (product) => String(product.accessory_category_id || "") === accessoryCategoryId
+      );
+    }
+
+    // Contact lens subtype is stored in specifications.lens_type.
+    if (isContactLensMode && contactLensType) {
+      result = result.filter(
+        (product) =>
+          String(getLensSpecifications(product).lens_type || "").toLowerCase() ===
+          contactLensType
+      );
+    }
+
+    // Colour lenses can be narrowed to Plano or Powered variants.
+    if (isColourLensMode && contactLensPowerType) {
+      result = result.filter((product) =>
+        getLensVariants(product).some(
+          (variant) =>
+            String(variant.power_type || "").toLowerCase() === contactLensPowerType
+        )
+      );
+    }
 
     if (category) {
       result = result.filter(
@@ -243,6 +316,11 @@ export default function Products() {
           p.frame_shape,
           p.frame_material,
           p.lens_type,
+          ...getLensVariants(p).flatMap((variant) => [
+            variant.power,
+            variant.colour,
+            variant.power_type,
+          ]),
         ]
           .filter(Boolean)
           .some((value) => String(value).toLowerCase().includes(term))
@@ -293,7 +371,21 @@ export default function Products() {
     }
 
     return result;
-  }, [products, category, search, filters, minPrice, maxPrice, sort]);
+  }, [
+    products,
+    category,
+    search,
+    filters,
+    minPrice,
+    maxPrice,
+    sort,
+    productTypeFilter,
+    accessoryCategoryId,
+    contactLensType,
+    contactLensPowerType,
+    isContactLensMode,
+    isColourLensMode,
+  ]);
 
   const activeFilterCount =
     Object.values(filters).reduce((total, items) => total + items.length, 0) +
@@ -314,6 +406,31 @@ export default function Products() {
         </button>
       </div>
 
+      {productTypeFilter === "accessory" ? (
+        <div className="border-b border-border py-3">
+          <h4 className="mb-3 font-semibold text-brand-navy">Accessory Category</h4>
+          <div className="space-y-2">
+            <button
+              type="button"
+              onClick={() => navigate("/products?product_type=accessory", { replace: true })}
+              className={`block w-full text-left text-sm ${!accessoryCategoryId ? "font-bold text-brand-teal" : "text-text-body"}`}
+            >
+              All Accessories
+            </button>
+            {accessoryCategories.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => navigate(`/products?product_type=accessory&accessory_category_id=${encodeURIComponent(item.id)}`, { replace: true })}
+                className={`block w-full text-left text-sm ${accessoryCategoryId === String(item.id) ? "font-bold text-brand-teal" : "text-text-body"}`}
+              >
+                {item.name}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : (
+      <>
       <FilterSection
         title="Gender"
         options={FILTERS[0].options}
@@ -362,6 +479,8 @@ export default function Products() {
         selected={filters.frame_colors}
         onChange={(v) => toggleFilter("frame_colors", v)}
       />
+      </>
+      )}
 
       <div className="border-b border-border py-4">
         <h4 className="mb-3 font-semibold text-brand-navy">Price Range</h4>
@@ -418,11 +537,27 @@ export default function Products() {
               </p>
 
               <h1 className="mt-1 text-3xl font-bold text-brand-navy md:text-4xl">
-                Explore Eyewear
+                {productTypeFilter === "accessory"
+                  ? "Explore Accessories"
+                  : isPowerLensMode
+                  ? "Explore Power Lenses"
+                  : isColourLensMode
+                  ? "Explore Colour Lenses"
+                  : isContactLensMode
+                  ? "Explore Contact Lenses"
+                  : "Explore Eyewear"}
               </h1>
 
               <p className="mt-2 text-sm text-text-secondary">
-                Find frames that match your style and vision.
+                {productTypeFilter === "accessory"
+                  ? "Find everyday essentials for your eyewear."
+                  : isPowerLensMode
+                  ? "Browse prescription contact lenses and their available powers."
+                  : isColourLensMode
+                  ? "Browse colour lenses with Plano and powered options."
+                  : isContactLensMode
+                  ? "Find contact lenses for your vision and style."
+                  : "Find frames that match your style and vision."}
               </p>
             </div>
 
@@ -430,7 +565,7 @@ export default function Products() {
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search glasses, brands, shapes..."
+                placeholder={isContactLensMode ? "Search lenses, colours, powers..." : productTypeFilter === "accessory" ? "Search accessories, brands..." : "Search glasses, brands, shapes..."}
                 className="w-full rounded-full border border-border bg-white py-3 pl-5 pr-12 text-sm text-brand-navy outline-none focus:border-brand-teal"
               />
 
@@ -441,7 +576,8 @@ export default function Products() {
           </div>
         </div>
 
-        {/* CATEGORY NAVIGATION */}
+        {/* EYEWEAR CATEGORY NAVIGATION */}
+        {productTypeFilter !== "accessory" && !isContactLensMode && (
         <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {CATEGORIES.map((item) => (
             <button
@@ -457,12 +593,121 @@ export default function Products() {
             </button>
           ))}
         </div>
+        )}
+
+        {/* CONTACT LENS COLLECTION FILTERS */}
+        {isContactLensMode && (
+          <div className="mt-6 rounded-2xl border border-[#D8EAF2] bg-white p-4 md:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-brand-teal">
+                  Contact lens collection
+                </p>
+                <h2 className="mt-1 text-base font-bold text-brand-navy">
+                  {isPowerLensMode
+                    ? "Prescription Power Lenses"
+                    : isColourLensMode
+                    ? "Colour Contact Lenses"
+                    : "All Contact Lenses"}
+                </h2>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigate("/products?product_type=contact_lens", { replace: true })
+                  }
+                  className={`rounded-full border px-3 py-2 text-xs font-semibold transition ${
+                    !contactLensType
+                      ? "border-brand-teal bg-brand-teal text-white"
+                      : "border-border text-brand-navy hover:border-brand-teal"
+                  }`}
+                >
+                  All
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigate("/products?product_type=contact_lens&contact_lens_type=power", { replace: true })
+                  }
+                  className={`rounded-full border px-3 py-2 text-xs font-semibold transition ${
+                    isPowerLensMode
+                      ? "border-brand-teal bg-brand-teal text-white"
+                      : "border-border text-brand-navy hover:border-brand-teal"
+                  }`}
+                >
+                  Power Lenses
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigate("/products?product_type=contact_lens&contact_lens_type=colour", { replace: true })
+                  }
+                  className={`rounded-full border px-3 py-2 text-xs font-semibold transition ${
+                    isColourLensMode
+                      ? "border-brand-teal bg-brand-teal text-white"
+                      : "border-border text-brand-navy hover:border-brand-teal"
+                  }`}
+                >
+                  Colour Lenses
+                </button>
+              </div>
+            </div>
+
+            {isColourLensMode && (
+              <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-4">
+                <span className="mr-1 text-xs font-semibold text-text-secondary">
+                  Lens power:
+                </span>
+                {[
+                  { label: "All", value: "" },
+                  { label: "Plano", value: "plano" },
+                  { label: "Powered", value: "powered" },
+                ].map((option) => (
+                  <button
+                    key={option.label}
+                    type="button"
+                    onClick={() => {
+                      const params = new URLSearchParams({
+                        product_type: "contact_lens",
+                        contact_lens_type: "colour",
+                      });
+                      if (option.value) {
+                        params.set("contact_lens_power_type", option.value);
+                      }
+                      navigate(`/products?${params.toString()}`, { replace: true });
+                    }}
+                    className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                      contactLensPowerType === option.value
+                        ? "border-brand-teal bg-surface-soft text-brand-teal"
+                        : "border-border text-text-body hover:border-brand-teal"
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
         {/* RESULT TOOLBAR */}
         <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
           <div>
             <h2 className="text-lg font-bold text-brand-navy">
-              {category || "All Eyewear"}
+              {productTypeFilter === "accessory"
+                ? (selectedAccessoryCategory?.name || "All Accessories")
+                : isPowerLensMode
+                ? "Power Lenses"
+                : isColourLensMode
+                ? contactLensPowerType === "plano"
+                  ? "Plano Colour Lenses"
+                  : contactLensPowerType === "powered"
+                  ? "Powered Colour Lenses"
+                  : "Colour Lenses"
+                : isContactLensMode
+                ? "All Contact Lenses"
+                : category || "All Eyewear"}
             </h2>
 
             <p className="mt-1 text-xs text-text-secondary">
@@ -471,12 +716,14 @@ export default function Products() {
           </div>
 
           <div className="flex items-center gap-2">
-            <button
-              onClick={() => setShowFilters(!showFilters)}
-              className="rounded-lg border border-border bg-white px-4 py-2.5 text-sm font-semibold text-brand-navy lg:hidden"
-            >
-              ☷ Filters {activeFilterCount > 0 && `(${activeFilterCount})`}
-            </button>
+            {!isContactLensMode && (
+              <button
+                onClick={() => setShowFilters(!showFilters)}
+                className="rounded-lg border border-border bg-white px-4 py-2.5 text-sm font-semibold text-brand-navy lg:hidden"
+              >
+                ☷ Filters {activeFilterCount > 0 && `(${activeFilterCount})`}
+              </button>
+            )}
 
             <label className="flex items-center gap-2 text-sm text-text-body">
               <span className="hidden sm:inline">Sort by:</span>
@@ -496,7 +743,7 @@ export default function Products() {
         </div>
 
         {/* MOBILE FILTER PANEL */}
-        {showFilters && (
+        {showFilters && !isContactLensMode && (
           <div className="mt-4 rounded-xl border border-border bg-white p-4 lg:hidden">
             <FilterContent />
 
@@ -510,10 +757,10 @@ export default function Products() {
         )}
 
         {/* DESKTOP FILTERS + PRODUCTS */}
-        <div className="mt-6 grid grid-cols-1 gap-7 lg:grid-cols-[250px_1fr]">
-          <aside className="hidden h-fit rounded-xl border border-border bg-white p-5 lg:block">
+        <div className={`mt-6 grid grid-cols-1 gap-7 ${isContactLensMode ? "" : "lg:grid-cols-[250px_1fr]"}`}>
+          {!isContactLensMode && <aside className="hidden h-fit rounded-xl border border-border bg-white p-5 lg:block">
             <FilterContent />
-          </aside>
+          </aside>}
 
           <div>
             {loading ? (
@@ -538,10 +785,18 @@ export default function Products() {
               </div>
             ) : filteredProducts.length === 0 ? (
               <div className="rounded-xl border border-border bg-white px-5 py-16 text-center">
-                <div className="text-5xl">👓</div>
+                <div className="text-5xl">{productTypeFilter === "accessory" ? "🧴" : isContactLensMode ? "👁️" : "👓"}</div>
 
                 <h3 className="mt-4 text-xl font-bold text-brand-navy">
-                  No eyewear found
+                  {productTypeFilter === "accessory"
+                    ? "No accessories found"
+                    : isPowerLensMode
+                    ? "No power lenses found"
+                    : isColourLensMode
+                    ? "No matching colour lenses found"
+                    : isContactLensMode
+                    ? "No contact lenses found"
+                    : "No eyewear found"}
                 </h3>
 
                 <p className="mt-2 text-sm text-text-secondary">
