@@ -400,7 +400,7 @@ export default function Home() {
 
 
       {/* FEATURED COLLECTIONS */}
-      <section className="px-3 py-6 md:py-10">
+      <section className=" py-6 md:py-10">
         <Container>
 
           {/* Section Heading */}
@@ -836,7 +836,7 @@ export default function Home() {
 
 
       {/* SHOP BY CATEGORY */}
-      <section className="px-3 py-5 md:py-8">
+      {/* <section className="px-3 py-5 md:py-8">
         <Container>
           <div className="grid grid-cols-4 gap-2 sm:gap-3 md:gap-5">
 
@@ -857,7 +857,7 @@ export default function Home() {
                   md:gap-2.5 md:rounded-[20px]`}
               >
 
-                {/* Category Logo */}
+               
                 <img
                   src={category.image}
                   alt=""
@@ -870,7 +870,7 @@ export default function Home() {
                     md:h-36 md:w-36"
                 />
 
-                {/* Category Name */}
+        
                 <span className="whitespace-nowrap text-center
                   text-[12px] font-bold leading-tight
                   tracking-tight text-white
@@ -884,7 +884,7 @@ export default function Home() {
 
           </div>
         </Container>
-      </section>
+      </section> */}
 
 
       {/* DAY 2: Featured collections and shop by style
