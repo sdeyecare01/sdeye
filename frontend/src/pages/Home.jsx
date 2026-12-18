@@ -796,7 +796,7 @@ export default function Home() {
                     <span className="block text-[10px] font-bold uppercase tracking-wider text-[#078D9B]">
                       Accessory
                     </span>
-                    <span className="mt-1 block break-words text-sm font-extrabold text-[#102C52] md:text-base">
+                    <span className="mt-1 block break-words text-[11px] font-extrabold text-[#102C52] md:text-base">
                       {item.name}
                     </span>
                     <span className="mt-2 block text-xs font-semibold text-[#078D9B]">
@@ -821,8 +821,8 @@ export default function Home() {
                   <img
                       src={accessoryIcons[item.name] || "/accessoriess.png"}
                       alt={item.name}
-                      className="flex h-14 w-14 shrink-0 items-center
-                    justify-center md:h-14 md:w-14"
+                      className="flex h-20 w-20 shrink-0 items-center
+                    justify-center md:h-20 md:w-20"
                       onError={(e) => {
                         e.currentTarget.src = "/accessoriess.png";
                       }}

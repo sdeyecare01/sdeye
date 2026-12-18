@@ -3,7 +3,7 @@ import Container from "../components/common/Container";
 
 const PHONE = "+91 8077799516";
 const WHATSAPP = "918077799516";
-const EMAIL = "sdeyecare@gmail.com";
+const EMAIL = "visiglasses.india@gmail.com";
 
 export default function Contact() {
   return (
@@ -62,11 +62,11 @@ export default function Contact() {
                   Store Location
                 </h2>
                 <p className="text-text-body leading-7 mt-1">
-                  Rehri Road, Tajpura Bus Stand,
+                  Punjabi Gurudwara Samiti(Regd.),
                   <br />
-                  Behat Road, Saharanpur
+                  Gaushala Road, Saharanpur
                   <br />
-                  Uttar Pradesh – 247120
+                  Uttar Pradesh – 247001
                 </p>
               </div>
 
@@ -111,13 +111,14 @@ export default function Contact() {
                 Find Our Store
               </h2>
               <p className="text-sm text-text-secondary mt-1">
-                Rehri Road, Tajpura Bus Stand, Behat Road, Saharanpur
+                Punjabi Gurudwara Samiti(Regd.), Gaushala Road, Saharanpur
               </p>
             </div>
 
             <iframe
               title="Visiglasses Store Location"
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3454.64832894248!2d77.4012545!3d30.01825269999999!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390eef000b7f731f%3A0xfdcbc50422e0e439!2sDeep%20fashion%20sarsawa!5e0!3m2!1sen!2sin!4v1771327490589!5m2!1sen!2sin"
+              
+              src="https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d1727.9996474972622!2d77.5476526550251!3d29.97945026044502!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zMjnCsDU4JzQ2LjAiTiA3N8KwMzInNTYuMSJF!5e0!3m2!1sen!2sin!4v1797605110461!5m2!1sen!2sin"
               width="100%"
               height="350"
               style={{ border: 0 }}

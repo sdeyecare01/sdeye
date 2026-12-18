@@ -99,7 +99,7 @@ export default function Navbar() {
         bg-page/95 backdrop-blur-xl">
 
         <div className="max-w-7xl mx-auto px-4 md:px-8
-          h-[72px] flex items-center justify-between">
+          h-[56px] flex items-center justify-between">
 
           {/* MOBILE MENU BUTTON */}
           <button
@@ -119,7 +119,7 @@ export default function Navbar() {
             <img
               src="/logo.png"
               alt="Visiglasses"
-              className="h-12 w-auto object-contain"
+              className="h-7 w-auto object-contain"
             />
 
             {/* <span className="text-2xl font-extrabold

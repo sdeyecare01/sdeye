@@ -236,7 +236,7 @@ export default function Accessories() {
                         Accessory
                       </span>
 
-                      <span className="mt-1 block break-words text-xs font-extrabold leading-tight text-[#102C52] sm:text-sm md:text-base">
+                      <span className="mt-1 block break-words text-[11px] font-extrabold leading-tight text-[#102C52] sm:text-sm md:text-base">
                         {category.name}
                       </span>
 
@@ -251,13 +251,14 @@ export default function Accessories() {
                     </span>
 
                     {/* Category Image */}
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#E8F8FC] p-2 transition duration-300 group-hover:scale-110 md:h-14 md:w-14">
+                    {/* <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#E8F8FC] p-2 transition duration-300 group-hover:scale-110 md:h-14 md:w-14"> */}
 
                       <img
                         src={image}
                         alt={category.name}
                         loading="lazy"
-                        className="h-full w-full object-contain"
+                        className="flex h-20 w-20 shrink-0 items-center
+                    justify-center md:h-20 md:w-20"
                         onError={(event) => {
                           if (
                             !event.currentTarget.src.endsWith(
@@ -269,8 +270,17 @@ export default function Accessories() {
                           }
                         }}
                       />
+                      {/* <img
+                      src={accessoryIcons[item.name] || "/accessoriess.png"}
+                      alt={item.name}
+                      className="flex h-20 w-20 shrink-0 items-center
+                    justify-center md:h-20 md:w-20"
+                      onError={(e) => {
+                        e.currentTarget.src = "/accessoriess.png";
+                      }}
+                    /> */}
 
-                    </span>
+                    {/* </span> */}
 
                   </button>
                 );
