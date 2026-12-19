@@ -239,7 +239,7 @@ export default function Home() {
     {/* Video Overlay for Text Readability */}
     <div className="absolute inset-0 z-[1]
       bg-gradient-to-r from-[#EAF8FF]/90
-      via-[#D5F2FC]/65 to-transparent"
+      via-[#D5F2FC]/45 to-transparent"
     />
 
     {/* Background Decoration */}
