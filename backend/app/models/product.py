@@ -75,6 +75,7 @@ class Product(Base):
     stock = Column(Integer, default=0)
     is_featured = Column(Boolean, default=False)
     is_active = Column(Boolean, default=True)
+    is_offer = Column(Boolean, nullable=False, default=False, server_default=text("false"))
 
     # Product ratings
     rating = Column(Numeric(2, 1), default=0)

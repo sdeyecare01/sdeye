@@ -6,6 +6,7 @@ import { ShoppingCart, Glasses } from "lucide-react";
 import { getProducts, getAccessoryCategories } from "../services/productService";
 import { Eye, Baby } from "lucide-react";
 import ProductCard from "../components/common/ProductCard";
+import OfferCarousel from "../components/common/OfferCarousel";
 
 
 const categories = [
@@ -415,6 +416,9 @@ export default function Home() {
   </div>
 </section>
 
+
+      {/* DYNAMIC OFFER BANNERS */}
+      <OfferCarousel />
 
       {/* FEATURED COLLECTIONS */}
       <section className=" py-6 md:py-10">

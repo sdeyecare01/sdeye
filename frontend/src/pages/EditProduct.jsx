@@ -42,7 +42,7 @@ export default function EditProduct() {
         frame_material: product.frame_material || "", lens_type: product.lens_type || "",
         lens_features: (product.lens_features || []).join(", "), frame_colors: (product.frame_colors || []).join(", "),
         sizes: (product.sizes || []).join(", "), specifications: JSON.stringify(product.specifications || {}, null, 2),
-        is_featured: Boolean(product.is_featured), is_active: product.is_active !== false, stock: product.stock ?? 0,
+        is_featured: Boolean(product.is_featured), is_active: product.is_active !== false, is_offer: Boolean(product.is_offer), stock: product.stock ?? 0,
         price: product.price ?? "",
       });
       setExistingImages(product.images || []);
@@ -137,7 +137,7 @@ export default function EditProduct() {
     if (form.original_price !== "" && Number(form.original_price) < 0) return alert("Original price cannot be negative.");
 
     const formData = new FormData();
-    ["name", "description", "brand", "gender", "product_type", "frame_type", "frame_shape", "frame_material", "lens_type", "is_featured", "is_active"].forEach((field) => formData.append(field, String(form[field] ?? "")));
+    ["name", "description", "brand", "gender", "product_type", "frame_type", "frame_shape", "frame_material", "lens_type", "is_featured", "is_active", "is_offer"].forEach((field) => formData.append(field, String(form[field] ?? "")));
     formData.append("category", isAccessory ? "Accessories" : isContact ? "Contact Lenses" : form.category);
     formData.append("price", String(totals.price));
     formData.append("stock", String(totals.stock));
@@ -191,7 +191,7 @@ export default function EditProduct() {
 
         <section><h2 className="mb-4 text-lg font-bold text-brand-navy">Existing Product Images</h2><div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">{existingImages.map((image) => <div key={image.id} className="overflow-hidden rounded-xl border border-border bg-white"><img src={image.image_url} alt={form.name} className="h-32 w-full bg-surface-muted object-cover" /><button type="button" disabled={deletingImage === image.id} onClick={() => handleDeleteImage(image.id)} className="w-full bg-red-50 px-2 py-2 text-xs font-semibold text-danger transition hover:bg-red-100 disabled:opacity-50">{deletingImage === image.id ? "Deleting..." : "Remove Image"}</button></div>)}{!existingImages.length && <p className="col-span-full text-sm text-text-secondary">No existing images.</p>}</div></section>
         <section><h2 className="mb-3 text-lg font-bold text-brand-navy">Add More Images</h2><input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={handleNewImageSelection} className={inputClass} disabled={imageProcessing} /><p className="mt-2 text-xs text-text-secondary">JPG, PNG and WEBP. Images over 1 MB are rejected. Accepted images are optimized to approximately 280 KB.</p>{imageProcessing && <p className="mt-2 text-sm font-medium text-brand-teal">Optimizing images...</p>}{newImages.length > 0 && <p className="mt-2 text-sm text-brand-teal">{newImages.length} optimized image(s) ready.</p>}</section>
-        <section className="space-y-3"><h2 className="text-lg font-bold text-brand-navy">Product Visibility</h2><label className="flex items-center gap-3 text-sm"><input type="checkbox" name="is_featured" checked={form.is_featured} onChange={handleChange} className="h-4 w-4 accent-brand-teal" />Featured Product</label><label className="flex items-center gap-3 text-sm"><input type="checkbox" name="is_active" checked={form.is_active} onChange={handleChange} className="h-4 w-4 accent-brand-teal" />Active Product</label></section>
+        <section className="space-y-3"><h2 className="text-lg font-bold text-brand-navy">Product Visibility</h2><label className="flex items-center gap-3 text-sm"><input type="checkbox" name="is_featured" checked={form.is_featured} onChange={handleChange} className="h-4 w-4 accent-brand-teal" />Featured Product</label><label className="flex items-center gap-3 text-sm"><input type="checkbox" name="is_active" checked={form.is_active} onChange={handleChange} className="h-4 w-4 accent-brand-teal" />Active Product</label><label className="flex items-center gap-3 text-sm"><input type="checkbox" name="is_offer" checked={form.is_offer} onChange={handleChange} className="h-4 w-4 accent-brand-teal" />Offer Product</label></section>
         <button type="submit" disabled={loading || imageProcessing} className="w-full rounded-xl bg-brand-teal py-3.5 font-bold text-white transition hover:bg-brand-blue disabled:cursor-not-allowed disabled:opacity-50">{loading ? "Updating Product..." : "Save Changes"}</button>
       </form>
     </div></div>

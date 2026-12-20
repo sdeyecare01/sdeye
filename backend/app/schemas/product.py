@@ -256,6 +256,7 @@ class ProductSchema(BaseModel):
     stock: int = 0
     is_featured: bool = False
     is_active: bool = True
+    is_offer: bool = False
 
     # Ratings
     rating: float = 0
@@ -325,6 +326,7 @@ class ProductCreate(BaseModel):
 
     is_featured: bool = False
     is_active: bool = True
+    is_offer: bool = False
 
     images: List[str] = Field(default_factory=list)
 

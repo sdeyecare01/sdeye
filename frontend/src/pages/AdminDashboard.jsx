@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import API from "../services/api";
+import OfferManagement from "../components/admin/OfferManagement";
 
 const formatPrice = (price) => Number(price || 0).toLocaleString("en-IN");
 
@@ -98,6 +99,7 @@ function ProductTable({
                       {product.is_active ? "Active" : "Inactive"}
                     </span>
                     {product.is_featured && <span className="ml-1 rounded-full bg-surface-soft px-2 py-1 text-xs font-semibold text-brand-teal">Featured</span>}
+                    {product.is_offer && <span className="ml-1 rounded-full bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-700">Offer</span>}
                   </td>
                   <td className="px-5 py-4">
                     <div className="flex justify-end gap-2">
@@ -165,6 +167,7 @@ export default function AdminDashboard() {
   const [categoryFilter, setCategoryFilter] = useState("All");
   const [statusFilter, setStatusFilter] = useState("All");
   const [activeSection, setActiveSection] = useState("eyewear");
+  const [activeView, setActiveView] = useState("products");
   const [deletingId, setDeletingId] = useState(null);
   const [accessoryCategories, setAccessoryCategories] = useState([]);
   const [newCategoryName, setNewCategoryName] = useState("");
@@ -319,8 +322,9 @@ export default function AdminDashboard() {
         <div className="my-7 hidden border-t border-border md:block" />
         <p className="mb-3 hidden text-xs font-semibold uppercase tracking-widest text-text-secondary md:block">Management</p>
         <nav className="mt-5 flex gap-2 md:mt-0 md:flex-col">
-          <button onClick={() => navigate(`/${ADMIN_PATH}/dashboard`)} className="flex-1 rounded-xl bg-surface-soft px-4 py-3 text-left font-semibold text-brand-teal md:flex-none">▦ <span className="ml-2">Dashboard</span></button>
+          <button onClick={() => setActiveView("products")} className={`flex-1 rounded-xl px-4 py-3 text-left font-semibold transition md:flex-none ${activeView === "products" ? "bg-surface-soft text-brand-teal" : "text-text-body hover:bg-surface-soft hover:text-brand-teal"}`}>▦ <span className="ml-2">Dashboard</span></button>
           <button onClick={() => handleAddProduct("eyewear")} className="flex-1 rounded-xl px-4 py-3 text-left font-medium text-text-body transition hover:bg-surface-soft hover:text-brand-teal md:flex-none">＋ <span className="ml-2">Add Product</span></button>
+          <button onClick={() => setActiveView("offers")} className={`flex-1 rounded-xl px-4 py-3 text-left font-medium transition hover:bg-surface-soft hover:text-brand-teal md:flex-none ${activeView === "offers" ? "bg-surface-soft text-brand-teal" : "text-text-body"}`}>▧ <span className="ml-2">Offer Banners</span></button>
         </nav>
         <div className="mt-10 hidden md:block">
           <div className="rounded-2xl border border-border bg-surface-soft p-4">
@@ -332,6 +336,10 @@ export default function AdminDashboard() {
       </aside>
 
       <main className="min-w-0 flex-1 p-4 md:p-8 lg:p-10">
+        {activeView === "offers" ? (
+          <OfferManagement />
+        ) : (
+          <>
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-sm font-semibold text-brand-teal">Visiglasses / ADMIN</p>
@@ -508,6 +516,8 @@ export default function AdminDashboard() {
         </section>
 
         <p className="mt-8 text-center text-xs text-text-secondary">Visiglasses Admin Panel</p>
+          </>
+        )}
       </main>
     </div>
   );

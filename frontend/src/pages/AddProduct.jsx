@@ -8,7 +8,7 @@ const INITIAL_FORM = {
   name: "", product_type: "eyewear", accessory_category_id: "", description: "", brand: "Visiglasses", category: "",
   gender: "", price: "", original_price: "", frame_type: "", frame_shape: "", frame_material: "", lens_type: "",
   lens_features: "", frame_colors: "", sizes: "", specifications: '{\n  "frame_width": "",\n  "bridge_width": "",\n  "temple_length": "",\n  "lens_width": "",\n  "warranty": ""\n}',
-  stock: 10, is_featured: false, is_active: true,
+  stock: 10, is_featured: false, is_active: true, is_offer: false,
 };
 const inputClass = "w-full rounded-lg border border-border bg-white px-3 py-2.5 text-sm text-text-primary outline-none transition focus:border-brand-teal focus:ring-1 focus:ring-brand-teal";
 const labelClass = "mb-1.5 block text-sm font-semibold text-text-primary";
@@ -105,7 +105,7 @@ export default function AddProduct() {
     if (form.original_price !== "" && Number(form.original_price) < 0) return alert("Original price cannot be negative.");
 
     const formData = new FormData();
-    const fields = ["name", "description", "brand", "gender", "product_type", "frame_type", "frame_shape", "frame_material", "lens_type", "is_featured", "is_active"];
+    const fields = ["name", "description", "brand", "gender", "product_type", "frame_type", "frame_shape", "frame_material", "lens_type", "is_featured", "is_active", "is_offer"];
     fields.forEach((field) => formData.append(field, String(form[field] ?? "")));
     formData.append("category", isAccessory ? "Accessories" : isContact ? "Contact Lenses" : form.category);
     formData.append("price", String(totals.price));
@@ -159,7 +159,7 @@ export default function AddProduct() {
         {form.product_type === "contact_lens" && <section className="rounded-xl border border-border p-4"><h3 className="font-bold text-brand-navy">Price & Inventory Summary</h3><p className="mt-2 text-sm text-text-secondary">Minimum variant price: ₹{getVariantTotals(variants).price.toFixed(2)} · Total variant stock: {getVariantTotals(variants).stock}</p><p className="mt-1 text-xs text-text-secondary">The backend calculates the product price and stock from the variants above.</p><div className="mt-3 max-w-sm"><label className={labelClass}>Original Price (₹), optional</label><input name="original_price" type="number" min="0" step="0.01" value={form.original_price} onChange={handleChange} className={inputClass} /></div></section>}
         {form.product_type !== "contact_lens" && <section><h2 className="mb-2 text-lg font-bold text-brand-navy">Technical Specifications</h2><p className="mb-3 text-xs text-text-secondary">Enter specifications as a valid JSON object.</p><textarea name="specifications" value={form.specifications} onChange={handleChange} rows={7} className={`${inputClass} font-mono text-xs`} /></section>}
         <section><h2 className="mb-3 text-lg font-bold text-brand-navy">Product Images *</h2><input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={handleImageSelection} className={inputClass} disabled={imageProcessing} /><p className="mt-2 text-xs text-text-secondary">JPG, PNG and WEBP. Images over 1 MB are rejected. Accepted images are optimized to approximately 280 KB.</p>{imageProcessing && <p className="mt-2 text-sm font-medium text-brand-teal">Optimizing images...</p>}{images.length > 0 && <p className="mt-2 text-sm text-brand-teal">{images.length} optimized image(s) ready.</p>}</section>
-        <section className="space-y-3"><h2 className="text-lg font-bold text-brand-navy">Product Visibility</h2><label className="flex items-center gap-3 text-sm"><input type="checkbox" name="is_featured" checked={form.is_featured} onChange={handleChange} className="h-4 w-4 accent-brand-teal" />Featured Product</label><label className="flex items-center gap-3 text-sm"><input type="checkbox" name="is_active" checked={form.is_active} onChange={handleChange} className="h-4 w-4 accent-brand-teal" />Active Product</label></section>
+        <section className="space-y-3"><h2 className="text-lg font-bold text-brand-navy">Product Visibility</h2><label className="flex items-center gap-3 text-sm"><input type="checkbox" name="is_featured" checked={form.is_featured} onChange={handleChange} className="h-4 w-4 accent-brand-teal" />Featured Product</label><label className="flex items-center gap-3 text-sm"><input type="checkbox" name="is_active" checked={form.is_active} onChange={handleChange} className="h-4 w-4 accent-brand-teal" />Active Product</label><label className="flex items-center gap-3 text-sm"><input type="checkbox" name="is_offer" checked={form.is_offer} onChange={handleChange} className="h-4 w-4 accent-brand-teal" />Offer Product</label></section>
         <button type="submit" disabled={loading || imageProcessing} className="w-full rounded-xl bg-brand-teal py-3.5 font-bold text-white transition hover:bg-brand-blue disabled:cursor-not-allowed disabled:opacity-50">{loading ? "Saving Product..." : "Add Product"}</button>
       </form>
     </div></div>

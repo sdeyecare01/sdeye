@@ -161,6 +161,7 @@ def validate_payload(
     stock: int,
     is_featured: bool,
     is_active: bool,
+    is_offer: bool,
 ) -> ProductCreate:
     """Run the same Pydantic validation for create and update requests."""
     if not isinstance(lens_features, list):
@@ -198,6 +199,7 @@ def validate_payload(
                 "stock": stock,
                 "is_featured": is_featured,
                 "is_active": is_active,
+                "is_offer": is_offer,
             }
         )
     except ValidationError as exc:
@@ -346,6 +348,7 @@ async def add_product(
     stock: int = Form(0),
     is_featured: bool = Form(False),
     is_active: bool = Form(True),
+    is_offer: bool = Form(False),
     images: List[UploadFile] = File(...),
     db: Session = Depends(get_db),
     admin=Depends(get_current_admin),
@@ -381,6 +384,7 @@ async def add_product(
         stock=stock,
         is_featured=is_featured,
         is_active=is_active,
+        is_offer=is_offer,
     )
 
     if not images:
@@ -496,6 +500,7 @@ async def update_product(
     stock: int = Form(0),
     is_featured: bool = Form(False),
     is_active: bool = Form(True),
+    is_offer: bool = Form(False),
     images: Optional[List[UploadFile]] = File(None),
     db: Session = Depends(get_db),
     admin=Depends(get_current_admin),
@@ -545,6 +550,7 @@ async def update_product(
         stock=stock,
         is_featured=is_featured,
         is_active=is_active,
+        is_offer=is_offer,
     )
 
     data = validated.model_dump(exclude={"images"})

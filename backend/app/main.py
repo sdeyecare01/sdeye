@@ -3,13 +3,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.database import engine, Base
+from sqlalchemy import text
 
 # Import all models before creating database tables.
-from app.models import product, product_image, admin, accessory_category
+from app.models import product, product_image, admin, accessory_category, offer_banner
 
 from app.routes.product import router as product_router
 from app.routes.admin import router as admin_router
 from app.routes.accessory_category import router as accessory_category_router
+from app.routes.offer_banner import router as offer_banner_router
 
 from slowapi import Limiter
 from slowapi.util import get_remote_address
@@ -19,6 +21,16 @@ from slowapi.middleware import SlowAPIMiddleware
 
 # Initialize database tables.
 Base.metadata.create_all(bind=engine)
+
+# Safe additive migration for existing production databases.
+# create_all() does not add columns to an already-existing table.
+with engine.begin() as connection:
+    connection.execute(
+        text(
+            "ALTER TABLE products "
+            "ADD COLUMN IF NOT EXISTS is_offer BOOLEAN NOT NULL DEFAULT FALSE"
+        )
+    )
 
 
 # Create FastAPI application.
@@ -57,6 +69,7 @@ app.add_middleware(
 app.include_router(product_router)
 app.include_router(admin_router)
 app.include_router(accessory_category_router)
+app.include_router(offer_banner_router)
 
 
 @app.get("/")

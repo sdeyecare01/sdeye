@@ -85,6 +85,7 @@ export default function Products() {
   const accessoryCategoryId = routeParams.get("accessory_category_id") || "";
   const contactLensType = (routeParams.get("contact_lens_type") || "").toLowerCase();
   const contactLensPowerType = (routeParams.get("contact_lens_power_type") || "").toLowerCase();
+  const offersOnly = routeParams.get("offer") === "true";
   const isContactLensMode = productTypeFilter === "contact_lens";
   const isPowerLensMode = isContactLensMode && contactLensType === "power";
   const isColourLensMode = isContactLensMode && contactLensType === "colour";
@@ -209,6 +210,8 @@ export default function Products() {
       navigate(`/products?category=${encodeURIComponent(next)}`, {
         replace: true,
       });
+    } else if (offersOnly) {
+      navigate("/products?offer=true", { replace: true });
     } else {
       navigate("/products", { replace: true });
     }
@@ -275,6 +278,7 @@ export default function Products() {
 
   const filteredProducts = useMemo(() => {
     let result = [...products];
+    if (offersOnly) result = result.filter((product) => product.is_offer === true && product.is_active !== false);
     if (productTypeFilter) {
       result = result.filter(
         (product) => (product.product_type || "eyewear") === productTypeFilter
@@ -380,6 +384,7 @@ export default function Products() {
     return result;
   }, [
     products,
+    offersOnly,
     category,
     search,
     filters,
@@ -397,6 +402,7 @@ export default function Products() {
   const activeFilterCount =
     Object.values(filters).reduce((total, items) => total + items.length, 0) +
     (category ? 1 : 0) +
+    (offersOnly ? 1 : 0) +
     (minPrice !== "" ? 1 : 0) +
     (maxPrice !== "" ? 1 : 0);
 
