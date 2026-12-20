@@ -218,12 +218,19 @@ export default function Home() {
 
       {/* HERO SECTION */}
 
-<section className="px-3 pt-3">
+{/* <section className="px-3 pt-3"> */}
+<section>  
   <div
+    className="relative isolate mx-auto min-h-[255px] max-w-7xl
+    overflow-hidden  bg-[#D5F2FC]
+    shadow-sm md:min-h-[440px] md:rounded-[30px]"
+  >
+  {/* <div
     className="relative isolate mx-auto min-h-[255px] max-w-7xl
     overflow-hidden rounded-[24px] bg-[#D5F2FC]
     shadow-sm md:min-h-[440px] md:rounded-[30px]"
-  >
+  >     */}
+
     {/* Background Video */}
     <video
       autoPlay
