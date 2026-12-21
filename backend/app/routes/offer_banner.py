@@ -10,6 +10,8 @@ from sqlalchemy.orm import Session
 
 from app.database import SessionLocal
 from app.models.offer_banner import OfferBanner
+from app.models.product import Product
+from app.schemas.product import ProductSchema
 from app.schemas.offer_banner import OfferBannerSchema, OfferBannerUpdate
 from app.utils.security import get_current_admin
 from app.utils.supabase_client import supabase
@@ -35,6 +37,17 @@ ALLOWED_TYPES = {
     ".webp": ("image/webp", lambda data: len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP"),
 }
 
+
+VALID_OFFER_CATEGORIES = {"eyeglasses", "sunglasses", "contact_lenses", "accessories"}
+
+def validate_offer_rules(minimum: int, maximum: int, categories: str) -> None:
+    if not 0 <= minimum <= 100 or not 0 <= maximum <= 100 or minimum > maximum:
+        raise HTTPException(status_code=400, detail="Discount range must be between 0 and 100, and minimum cannot exceed maximum.")
+    selected = {part.strip().lower() for part in (categories or "").split(",") if part.strip()}
+    if "all" in selected:
+        selected = VALID_OFFER_CATEGORIES
+    if not selected or not selected.issubset(VALID_OFFER_CATEGORIES):
+        raise HTTPException(status_code=400, detail="Select at least one valid offer category.")
 
 def get_db():
     db = SessionLocal()
@@ -121,11 +134,15 @@ async def create_offer_banner(
     image: UploadFile = File(...),
     is_active: bool = Form(True),
     sort_order: int = Form(0),
+    discount_percent: int = Form(0),
+    max_discount_percent: int = Form(100),
+    applies_to: str = Form("all"),
     db: Session = Depends(get_db),
     admin=Depends(get_current_admin),
 ):
     if sort_order < 0 or sort_order > 1000:
         raise HTTPException(status_code=400, detail="Invalid banner display order.")
+    validate_offer_rules(discount_percent, max_discount_percent, applies_to)
 
     try:
         # Serialize concurrent create requests so the four-banner limit is enforced server-side.
@@ -141,6 +158,9 @@ async def create_offer_banner(
             storage_path=storage_path,
             is_active=is_active,
             sort_order=sort_order,
+            discount_percent=discount_percent,
+            max_discount_percent=max_discount_percent,
+            applies_to=applies_to,
         )
         db.add(banner)
         db.commit()
@@ -165,16 +185,24 @@ async def update_offer_banner(
     image: Optional[UploadFile] = File(None),
     is_active: Optional[bool] = Form(None),
     sort_order: Optional[int] = Form(None),
+    discount_percent: Optional[int] = Form(None),
+    max_discount_percent: Optional[int] = Form(None),
+    applies_to: Optional[str] = Form(None),
     db: Session = Depends(get_db),
     admin=Depends(get_current_admin),
 ):
     banner = db.query(OfferBanner).filter(OfferBanner.id == banner_id).first()
     if banner is None:
         raise HTTPException(status_code=404, detail="Offer banner not found.")
-    if is_active is None and sort_order is None and image is None:
+    if all(value is None for value in (is_active, sort_order, discount_percent, max_discount_percent, applies_to, image)):
         raise HTTPException(status_code=400, detail="Provide an image or a banner setting to update.")
     if sort_order is not None and (sort_order < 0 or sort_order > 1000):
         raise HTTPException(status_code=400, detail="Invalid banner display order.")
+
+    minimum = banner.discount_percent if discount_percent is None else discount_percent
+    maximum = banner.max_discount_percent if max_discount_percent is None else max_discount_percent
+    categories = banner.applies_to if applies_to is None else applies_to
+    validate_offer_rules(minimum, maximum, categories)
 
     old_storage_path = banner.storage_path
     new_storage_path = None
@@ -187,6 +215,12 @@ async def update_offer_banner(
             banner.is_active = is_active
         if sort_order is not None:
             banner.sort_order = sort_order
+        if discount_percent is not None:
+            banner.discount_percent = discount_percent
+        if max_discount_percent is not None:
+            banner.max_discount_percent = max_discount_percent
+        if applies_to is not None:
+            banner.applies_to = applies_to
 
         db.commit()
         db.refresh(banner)
@@ -218,3 +252,44 @@ def delete_offer_banner(
     db.commit()
     remove_banner_file(storage_path)
     return {"message": "Offer banner deleted successfully."}
+
+
+@router.get("/offer-products", response_model=list[ProductSchema])
+def get_matching_offer_products(
+    offer_id: Optional[int] = None,
+    db: Session = Depends(get_db),
+):
+    banner_query = db.query(OfferBanner).filter(OfferBanner.is_active.is_(True))
+    if offer_id is not None:
+        banner_query = banner_query.filter(OfferBanner.id == offer_id)
+    banners = banner_query.all()
+    if not banners:
+        return []
+    products = db.query(Product).filter(Product.is_active.is_(True), Product.is_offer.is_(True)).all()
+    matched = []
+    for product in products:
+        original = float(product.original_price or 0)
+        price = float(product.price or 0)
+        if original <= 0 or original <= price:
+            continue
+        discount = round(((original - price) / original) * 100)
+        category = (product.category or "").strip().lower()
+        product_type = (product.product_type or "eyewear").lower()
+        keys = set()
+        if product_type == "contact_lens":
+            keys.add("contact_lenses")
+        elif product_type == "accessory":
+            keys.add("accessories")
+        else:
+            if "sun" in category:
+                keys.add("sunglasses")
+            if "eye" in category or not keys:
+                keys.add("eyeglasses")
+        for banner in banners:
+            selected = {part.strip().lower() for part in (banner.applies_to or "all").split(",") if part.strip()}
+            if "all" in selected:
+                selected = VALID_OFFER_CATEGORIES
+            if keys.intersection(selected) and banner.discount_percent <= discount <= banner.max_discount_percent:
+                matched.append(product)
+                break
+    return matched

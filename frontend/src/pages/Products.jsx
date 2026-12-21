@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Container from "../components/common/Container";
 import ProductCard from "../components/common/ProductCard";
-import { getAccessoryCategories, getProducts } from "../services/productService";
+import { getAccessoryCategories, getProducts, getOfferProducts } from "../services/productService";
 
 const CATEGORIES = [
   "Eyeglasses",
@@ -85,7 +85,8 @@ export default function Products() {
   const accessoryCategoryId = routeParams.get("accessory_category_id") || "";
   const contactLensType = (routeParams.get("contact_lens_type") || "").toLowerCase();
   const contactLensPowerType = (routeParams.get("contact_lens_power_type") || "").toLowerCase();
-  const offersOnly = routeParams.get("offer") === "true";
+  const offerId = routeParams.get("offer_id") || "";
+  const offersOnly = Boolean(offerId) || routeParams.get("offer") === "true";
   const isContactLensMode = productTypeFilter === "contact_lens";
   const isPowerLensMode = isContactLensMode && contactLensType === "power";
   const isColourLensMode = isContactLensMode && contactLensType === "colour";
@@ -149,7 +150,7 @@ export default function Products() {
         setLoading(true);
         setError("");
 
-        const data = await getProducts();
+        const data = offersOnly ? await getOfferProducts(offerId) : await getProducts();
 
         if (mounted) {
           setProducts(data || []);
@@ -172,7 +173,7 @@ export default function Products() {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [offersOnly, offerId]);
   // Prevent background scrolling while mobile filters are open
   useEffect(() => {
     document.body.style.overflow = showFilters ? "hidden" : "";

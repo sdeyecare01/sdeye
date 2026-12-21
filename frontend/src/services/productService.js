@@ -64,3 +64,11 @@ export const getAccessoryCategories = async () => {
   const { data } = await API.get("/accessory-categories");
   return Array.isArray(data) ? data : [];
 };
+
+export const getOfferProducts = async (offerId) => {
+  const { data } = await API.get("/offer-products", {
+    params: offerId ? { offer_id: offerId } : {},
+  });
+  return Array.isArray(data) ? data : [];
+};
+

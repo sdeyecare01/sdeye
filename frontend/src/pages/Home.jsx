@@ -7,6 +7,7 @@ import { getProducts, getAccessoryCategories } from "../services/productService"
 import { Eye, Baby } from "lucide-react";
 import ProductCard from "../components/common/ProductCard";
 import OfferCarousel from "../components/common/OfferCarousel";
+import API from "../services/api";
 
 
 const categories = [
@@ -59,6 +60,7 @@ function CheckItem({ children, color = "bg-cyan-600" }) {
 export default function Home() {
   const navigate = useNavigate();
 
+  const [heroVideoUrl, setHeroVideoUrl] = useState("");
   const [products, setProducts] = useState([]);
   const [accessoryCategories, setAccessoryCategories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -69,6 +71,16 @@ export default function Home() {
   const [popupStep, setPopupStep] = useState("gender");
   const [selectedType, setSelectedType] = useState("");
   const [selectedGender, setSelectedGender] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    API.get("/site-settings/hero-video")
+      .then(({ data }) => {
+        if (!cancelled) setHeroVideoUrl(data?.hero_video_url || "");
+      })
+      .catch((err) => console.error("Hero video loading error:", err));
+    return () => { cancelled = true; };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -233,6 +245,8 @@ export default function Home() {
 
     {/* Background Video */}
     <video
+      key={heroVideoUrl || "default-hero-video"}
+      src={heroVideoUrl || "/hero.mp4"}
       autoPlay
       muted
       loop
@@ -240,9 +254,13 @@ export default function Home() {
       preload="auto"
       className="absolute inset-0 z-0 h-full w-full
         object-cover"
-    >
-      <source src="/hero.mp4" type="video/mp4" />
-    </video>
+      onError={(event) => {
+        if (heroVideoUrl && event.currentTarget.src !== `${window.location.origin}/hero.mp4`) {
+          event.currentTarget.src = "/hero.mp4";
+          event.currentTarget.load();
+        }
+      }}
+    />
 
     {/* Video Overlay for Text Readability */}
     <div className="absolute inset-0 z-[1]

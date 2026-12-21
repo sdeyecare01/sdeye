@@ -23,6 +23,13 @@ export default function OfferManagement() {
   const [preview, setPreview] = useState("");
   const [sortOrder, setSortOrder] = useState("0");
   const [isActive, setIsActive] = useState(true);
+  const [minDiscount, setMinDiscount] = useState("0");
+  const [maxDiscount, setMaxDiscount] = useState("100");
+  const [categories, setCategories] = useState(["eyeglasses", "sunglasses", "contact_lenses", "accessories"]);
+  const categoryOptions = [
+    ["eyeglasses", "Eyeglasses"], ["sunglasses", "Sunglasses"],
+    ["contact_lenses", "Contact Lenses"], ["accessories", "Accessories"],
+  ];
 
   const fetchOffers = useCallback(async () => {
     try {
@@ -57,6 +64,9 @@ export default function OfferManagement() {
     setPreview("");
     setSortOrder(String(offers.length));
     setIsActive(true);
+    setMinDiscount("0");
+    setMaxDiscount("100");
+    setCategories(["eyeglasses", "sunglasses", "contact_lenses", "accessories"]);
   };
 
   const startEdit = (offer) => {
@@ -65,6 +75,10 @@ export default function OfferManagement() {
     setPreview("");
     setSortOrder(String(offer.sort_order));
     setIsActive(offer.is_active);
+    setMinDiscount(String(offer.discount_percent ?? 0));
+    setMaxDiscount(String(offer.max_discount_percent ?? 100));
+    const saved = String(offer.applies_to || "all");
+    setCategories(saved === "all" ? ["eyeglasses", "sunglasses", "contact_lenses", "accessories"] : saved.split(",").map((item) => item.trim()).filter(Boolean));
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -89,6 +103,9 @@ export default function OfferManagement() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (categories.length === 0) { setError("Select at least one category."); return; }
+    if (Number(minDiscount) < 0 || Number(maxDiscount) > 100 || Number(minDiscount) > Number(maxDiscount)) { setError("Enter a valid discount range between 0 and 100."); return; }
+
     if (!selectedOffer && !image) {
       setError("Please select a complete banner image.");
       return;
@@ -98,6 +115,9 @@ export default function OfferManagement() {
     if (image) formData.append("image", image);
     formData.append("is_active", String(isActive));
     formData.append("sort_order", String(Math.max(0, Number(sortOrder) || 0)));
+    formData.append("discount_percent", String(minDiscount));
+    formData.append("max_discount_percent", String(maxDiscount));
+    formData.append("applies_to", categories.join(","));
 
     try {
       setSaving(true);
@@ -197,6 +217,38 @@ export default function OfferManagement() {
         </label>
         {selectedOffer && !image && <p className="mt-2 text-xs text-text-secondary">Leave the image unchanged to keep the current banner.</p>}
 
+        <div className="mt-5 space-y-4">
+          <div>
+            <p className="mb-2 text-sm font-semibold text-brand-navy">Eligible categories</p>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {categoryOptions.map(([value, label]) => (
+                <label key={value} className="flex items-center gap-2 rounded-xl border border-border px-3 py-3 text-sm text-brand-navy">
+                  <input type="checkbox" checked={categories.includes(value)} onChange={(event) => setCategories((current) => event.target.checked ? [...current, value] : current.filter((item) => item !== value))} className="h-4 w-4 accent-teal-600" />
+                  {label}
+                </label>
+              ))}
+            </div>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="text-sm font-semibold text-brand-navy">Minimum discount (%)<input type="number" min="0" max="100" value={minDiscount} onChange={(event) => setMinDiscount(event.target.value)} className="mt-2 w-full rounded-xl border border-border px-4 py-3 font-normal outline-none focus:border-brand-teal" /></label>
+            <label className="text-sm font-semibold text-brand-navy">Maximum discount (%)<input type="number" min="0" max="100" value={maxDiscount} onChange={(event) => setMaxDiscount(event.target.value)} className="mt-2 w-full rounded-xl border border-border px-4 py-3 font-normal outline-none focus:border-brand-teal" /></label>
+          </div>
+          <p className="text-xs text-text-secondary">Only active products marked “Offer Product” whose existing price discount falls within this range will qualify automatically. Product prices are not changed.</p>
+        </div>
+
+        {/* <div className="mt-5 space-y-4">
+          <div>
+            <p className="mb-2 text-sm font-semibold text-brand-navy">Eligible categories</p>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {categoryOptions.map(([value, label]) => <label key={value} className="flex items-center gap-2 rounded-xl border border-border px-3 py-3 text-sm text-brand-navy"><input type="checkbox" checked={categories.includes(value)} onChange={(event) => setCategories((current) => event.target.checked ? [...current, value] : current.filter((item) => item !== value))} className="h-4 w-4 accent-teal-600" />{label}</label>)}
+            </div>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="text-sm font-semibold text-brand-navy">Minimum discount (%)<input type="number" min="0" max="100" value={minDiscount} onChange={(event) => setMinDiscount(event.target.value)} className="mt-2 w-full rounded-xl border border-border px-4 py-3 font-normal outline-none focus:border-brand-teal" /></label>
+            <label className="text-sm font-semibold text-brand-navy">Maximum discount (%)<input type="number" min="0" max="100" value={maxDiscount} onChange={(event) => setMaxDiscount(event.target.value)} className="mt-2 w-full rounded-xl border border-border px-4 py-3 font-normal outline-none focus:border-brand-teal" /></label>
+          </div>
+          <p className="text-xs text-text-secondary">Only active products marked “Offer Product” whose existing price discount falls within this range qualify automatically. Product prices are never changed.</p>
+        </div> */}
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           <label className="text-sm font-semibold text-brand-navy">
             Display order
@@ -234,6 +286,8 @@ export default function OfferManagement() {
                   <div>
                     <p className="text-sm font-bold text-brand-navy">Banner #{offer.sort_order + 1}</p>
                     <p className="mt-1 text-xs text-text-secondary">Display order: {offer.sort_order}</p>
+                    <p className="mt-1 text-xs text-text-secondary">Discount: {offer.discount_percent}%–{offer.max_discount_percent}% · Categories: {String(offer.applies_to || "all").replaceAll("_", " ")}</p>
+                    <p className="mt-1 text-xs text-text-secondary">Discount: {offer.discount_percent}%–{offer.max_discount_percent}% · Categories: {String(offer.applies_to || "all").replaceAll("_", " ")}</p>
                     <span className={`mt-2 inline-flex rounded-full px-2.5 py-1 text-[11px] font-bold ${offer.is_active ? "bg-emerald-50 text-emerald-700" : "bg-surface-soft text-text-secondary"}`}>
                       {offer.is_active ? "Active on homepage" : "Hidden"}
                     </span>

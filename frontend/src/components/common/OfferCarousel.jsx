@@ -56,7 +56,7 @@ export default function OfferCarousel() {
         <div className="relative aspect-[3/1] min-h-[112px] w-full sm:min-h-0">
           <button
             type="button"
-            onClick={() => navigate("/products?offer=true")}
+            onClick={() => navigate(`/products?offer_id=${offers[activeIndex]?.id}`)}
             aria-label="Shop products on offer"
             className="absolute inset-0 z-10 h-full w-full cursor-pointer"
           >

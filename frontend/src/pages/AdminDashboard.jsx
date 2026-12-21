@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import API from "../services/api";
 import OfferManagement from "../components/admin/OfferManagement";
+import HeroVideoManagement from "../components/admin/HeroVideoManagement";
 
 const formatPrice = (price) => Number(price || 0).toLocaleString("en-IN");
 
@@ -325,6 +326,7 @@ export default function AdminDashboard() {
           <button onClick={() => setActiveView("products")} className={`flex-1 rounded-xl px-4 py-3 text-left font-semibold transition md:flex-none ${activeView === "products" ? "bg-surface-soft text-brand-teal" : "text-text-body hover:bg-surface-soft hover:text-brand-teal"}`}>▦ <span className="ml-2">Dashboard</span></button>
           <button onClick={() => handleAddProduct("eyewear")} className="flex-1 rounded-xl px-4 py-3 text-left font-medium text-text-body transition hover:bg-surface-soft hover:text-brand-teal md:flex-none">＋ <span className="ml-2">Add Product</span></button>
           <button onClick={() => setActiveView("offers")} className={`flex-1 rounded-xl px-4 py-3 text-left font-medium transition hover:bg-surface-soft hover:text-brand-teal md:flex-none ${activeView === "offers" ? "bg-surface-soft text-brand-teal" : "text-text-body"}`}>▧ <span className="ml-2">Offer Banners</span></button>
+          <button onClick={() => setActiveView("hero-video")} className={`flex-1 rounded-xl px-4 py-3 text-left font-medium transition hover:bg-surface-soft hover:text-brand-teal md:flex-none ${activeView === "hero-video" ? "bg-surface-soft text-brand-teal" : "text-text-body"}`}>▶ <span className="ml-2">Hero Video</span></button>
         </nav>
         <div className="mt-10 hidden md:block">
           <div className="rounded-2xl border border-border bg-surface-soft p-4">
@@ -338,6 +340,8 @@ export default function AdminDashboard() {
       <main className="min-w-0 flex-1 p-4 md:p-8 lg:p-10">
         {activeView === "offers" ? (
           <OfferManagement />
+        ) : activeView === "hero-video" ? (
+          <HeroVideoManagement />
         ) : (
           <>
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
