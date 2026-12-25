@@ -1,8 +1,34 @@
 
 import Container from "../components/common/Container";
-import { Link } from "react-router-dom";
-
+import { Link, useNavigate } from "react-router-dom";
+const categories = [
+  {
+    name: "Eyeglasses",
+    image: "/eyeglasses.png",
+    color: "from-[#13B9D5] to-[#0876B9]",
+    path: "/products?category=Eyeglasses",
+  },
+  {
+    name: "Sunglasses",
+    image: "/sunglasses.png",
+    color: "from-[#078D9B] to-[#13B9D5]",
+    path: "/products?category=Sunglasses",
+  },
+  {
+    name: "Contact Lens",
+    image: "/contact-lens.png",
+    color: "from-[#3979C9] to-[#075BA9]",
+    path: "/contact-lenses",
+  },
+  {
+    name: "Kids",
+    image: "/kids.png",
+    color: "from-[#18B98D] to-[#008765]",
+    path: "/products?category=Kids",
+  },
+];
 export default function About() {
+  const navigate = useNavigate();
   return (
     <main className="min-h-screen bg-page py-14 md:py-20">
       <Container>
@@ -101,34 +127,53 @@ export default function About() {
               Explore Our Collections
             </h2>
 
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+<div className="grid grid-cols-4 gap-2 sm:gap-3 md:gap-5">
 
-              {[
-                { icon: "👓", title: "Eyeglasses" },
-                { icon: "🕶️", title: "Sunglasses" },
-                { icon: "👁️", title: "Power Glasses" },
-                { icon: "🧒", title: "Kids Eyewear" },
-              ].map((item) => (
-                <div
-                  key={item.title}
-                  className="bg-surface-soft border
-                    border-border rounded-2xl p-5
-                    text-center transition-all duration-300
-                    hover:-translate-y-1 hover:shadow-card"
-                >
+            {categories.map((category) => (
+              <button
+                key={category.name}
+                onClick={() => navigate(category.path)}
+                className={`group flex aspect-[1.14/1] w-full
+                  flex-col items-center justify-center
+                  gap-1.5 overflow-hidden rounded-[13px]
+                  bg-gradient-to-br ${category.color}
+                  px-1 py-2 text-white
+                  shadow-[0_4px_12px_rgba(25,75,120,0.18)]
+                  transition-all duration-300
+                  hover:-translate-y-1 hover:shadow-lg
+                  active:scale-95
+                  sm:rounded-[15px]
+                  md:gap-2.5 md:rounded-[20px]`}
+              >
 
-                  <div className="text-4xl mb-3">
-                    {item.icon}
-                  </div>
+               
+                <img
+                  src={category.image}
+                  alt=""
+                  aria-hidden="true"
+                  className="h-24 w-24 object-contain
+                    brightness-0 invert
+                    transition-transform duration-300
+                    group-hover:scale-110
+                    sm:h-36 sm:w-36
+                    md:h-36 md:w-36"
+                />
 
-                  <h3 className="font-bold text-brand-navy">
-                    {item.title}
-                  </h3>
+        
+                <span className="whitespace-nowrap text-center
+                  text-[12px] font-bold leading-tight
+                  tracking-tight text-white
+                  sm:text-[10px]
+                  md:text-sm">
+                  {category.name}
+                </span>
 
-                </div>
-              ))}
+              </button>
+            ))}
 
-            </div>
+          </div>
+
+           
 
           </section>
 

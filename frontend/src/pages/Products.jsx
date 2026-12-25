@@ -8,7 +8,6 @@ import { getAccessoryCategories, getProducts, getOfferProducts } from "../servic
 const CATEGORIES = [
   "Eyeglasses",
   "Sunglasses",
-  "Power Glasses",
   "Kids",
 ];
 
@@ -613,7 +612,7 @@ export default function Products() {
 
         {/* EYEWEAR CATEGORY NAVIGATION */}
         {productTypeFilter !== "accessory" && !isContactLensMode && (
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="mt-4 grid grid-cols-3 gap-1 sm:grid-cols-4">
           {CATEGORIES.map((item) => (
             <button
               key={item}

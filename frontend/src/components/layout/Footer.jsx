@@ -58,7 +58,7 @@ export default function Footer() {
 
             <p className="text-white/65 text-sm leading-7 mt-5 max-w-md">
               Discover eyewear that complements your style.
-              Explore eyeglasses, sunglasses, power glasses and
+              Explore eyeglasses, sunglasses, contact lenses and
               kids' eyewear at Visiglasses.
             </p>
           </div>
@@ -80,9 +80,9 @@ export default function Footer() {
                 Sunglasses
               </Link>
 
-              <Link to="/products?category=Power Glasses"
+              <Link to="/contact-lenses"
                 className="transition-colors hover:text-brand-cyan">
-                Power Glasses
+                Contact Lens
               </Link>
 
               <Link to="/products?category=Kids"
