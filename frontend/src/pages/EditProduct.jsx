@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import API from "../services/api";
 import ContactLensVariants, { buildContactLensSpecifications, createDefaultVariants, getVariantTotals, normalizeVariantsForForm } from "../components/admin/ContactLensVariants";
+import EditProductVariants from "../components/admin/EditProductVariants";
 import { prepareProductImages } from "../utils/imageCompression";
 
 const ADMIN_PATH = import.meta.env.VITE_ADMIN_SECRET_PATH;
@@ -24,6 +25,9 @@ export default function EditProduct() {
   const [categoriesLoading, setCategoriesLoading] = useState(true);
   const [lensType, setLensType] = useState("power");
   const [variants, setVariants] = useState(createDefaultVariants("power"));
+  const [productVariants, setProductVariants] = useState([]);
+  const [useProductVariants, setUseProductVariants] = useState(false);
+  const [variantType, setVariantType] = useState("colour");
 
   useEffect(() => {
     let cancelled = false;
@@ -33,6 +37,11 @@ export default function EditProduct() {
       const normalized = normalizeVariantsForForm(product.specifications || {});
       setLensType(normalized.lensType);
       setVariants(normalized.variants);
+      const savedVariantType = product.specifications?.variant_type;
+      const savedProductVariants = Array.isArray(product.specifications?.variants) ? product.specifications.variants : [];
+      setUseProductVariants(["colour", "pack_size"].includes(savedVariantType));
+      setVariantType(savedVariantType || (product.product_type === "accessory" ? "pack_size" : "colour"));
+      setProductVariants(savedProductVariants.map((item) => ({ ...item, images: Array.isArray(item.images) ? item.images : [], imageFiles: [] })));
       setForm({
         ...product,
         product_type: product.product_type || "eyewear",
@@ -65,7 +74,9 @@ export default function EditProduct() {
 
   const handleProductType = (value) => {
     setForm((prev) => ({ ...prev, product_type: value, category: value === "contact_lens" ? "Contact Lenses" : value === "accessory" ? "Accessories" : "", accessory_category_id: "", lens_type: "" }));
-    if (value === "contact_lens") { setLensType("power"); setVariants(createDefaultVariants("power")); }
+    if (value === "contact_lens") { setLensType("power"); setVariants(createDefaultVariants("power")); setUseProductVariants(false); }
+    if (value === "accessory") { setVariantType("pack_size"); setProductVariants([]); setUseProductVariants(false); }
+    if (value === "eyewear") { setVariantType("colour"); setProductVariants([]); setUseProductVariants(false); }
   };
 
   const handleNewImageSelection = async (event) => {
@@ -131,9 +142,25 @@ export default function EditProduct() {
     } else {
       try { specifications = JSON.parse(form.specifications || "{}"); if (!specifications || typeof specifications !== "object" || Array.isArray(specifications)) throw new Error(); }
       catch { return alert("Please enter valid JSON in specifications."); }
+      if (useProductVariants) {
+        if (!productVariants.length) return alert("Add at least one variant.");
+        const names = productVariants.map((v) => String(v.name || "").trim().toLowerCase());
+        const ids = productVariants.map((v) => String(v.id || "").trim().toLowerCase());
+        if (names.some((v) => !v) || new Set(names).size !== names.length) return alert("Variant names are required and must be unique.");
+        if (ids.some((v) => !v) || new Set(ids).size !== ids.length) return alert("Variant IDs must be unique.");
+        if (productVariants.some((v) => v.price === "" || !Number.isFinite(Number(v.price)) || Number(v.price) < 0 || !Number.isInteger(Number(v.stock)) || Number(v.stock) < 0)) return alert("Each variant needs a valid non-negative price and whole-number stock.");
+        if (productVariants.some((v) => v.original_price !== "" && v.original_price != null && (!Number.isFinite(Number(v.original_price)) || Number(v.original_price) < Number(v.price)))) return alert("Each original price must be greater than or equal to its selling price.");
+        if (productVariants.some((v) => !(v.images || []).length && !(v.imageFiles || []).length)) return alert("Every variant must have at least one saved or new image.");
+        specifications = { ...specifications, variant_type: variantType, variants: productVariants.map(({ imageFiles, ...v }) => ({ ...v, price: Number(v.price), original_price: v.original_price === "" || v.original_price == null ? null : Number(v.original_price), stock: Number(v.stock), images: v.images || [] })) };
+      } else if (["colour", "pack_size"].includes(specifications.variant_type)) {
+        // Explicitly convert a variant product back to the legacy single-option format.
+        delete specifications.variant_type;
+        delete specifications.variants;
+      }
     }
-    const totals = isContact ? getVariantTotals(variants) : { price: Number(form.price), stock: Number(form.stock) };
-    if (!isContact && (form.price === "" || totals.price < 0 || totals.stock < 0)) return alert("Enter a valid price and stock.");
+    const variantPrices = useProductVariants && !isContact ? productVariants.map((v) => Number(v.price)) : [];
+    const totals = isContact ? getVariantTotals(variants) : useProductVariants ? { price: Math.min(...variantPrices), stock: productVariants.reduce((sum, v) => sum + Number(v.stock), 0) } : { price: Number(form.price), stock: Number(form.stock) };
+    if (!isContact && !useProductVariants && (form.price === "" || totals.price < 0 || totals.stock < 0)) return alert("Enter a valid price and stock.");
     if (form.original_price !== "" && Number(form.original_price) < 0) return alert("Original price cannot be negative.");
 
     const formData = new FormData();
@@ -148,6 +175,17 @@ export default function EditProduct() {
     formData.append("sizes", JSON.stringify(isContact || isAccessory ? [] : splitValues(form.sizes)));
     formData.append("specifications", JSON.stringify(specifications));
     newImages.forEach((image) => formData.append("images", image));
+    if (useProductVariants && !isContact) {
+      const variantImageMap = [];
+      const variantImageFiles = [];
+      productVariants.forEach((variant) => {
+        const fileIndices = [];
+        (variant.imageFiles || []).forEach((file) => { fileIndices.push(variantImageFiles.length); variantImageFiles.push(file); });
+        if (fileIndices.length) variantImageMap.push({ variant_id: variant.id, file_indices: fileIndices });
+      });
+      variantImageFiles.forEach((file) => formData.append("variant_images", file));
+      formData.append("variant_image_map", JSON.stringify(variantImageMap));
+    }
 
     try {
       setLoading(true);
@@ -187,7 +225,13 @@ export default function EditProduct() {
           </div></section>
         </> : null}
 
-        {form.product_type !== "contact_lens" ? <><hr className="border-border" /><section><h2 className="mb-4 text-lg font-bold text-brand-navy">Pricing & Inventory</h2><div className="grid gap-4 md:grid-cols-2"><div><label className={labelClass}>Selling Price (₹) *</label><input name="price" type="number" min="0" step="0.01" value={form.price ?? ""} onChange={handleChange} className={inputClass} required /></div><div><label className={labelClass}>Original Price (₹)</label><input name="original_price" type="number" min="0" step="0.01" value={form.original_price} onChange={handleChange} className={inputClass} /></div><div><label className={labelClass}>Stock *</label><input name="stock" type="number" min="0" step="1" value={form.stock} onChange={handleChange} className={inputClass} required /></div></div></section><section><h2 className="mb-2 text-lg font-bold text-brand-navy">Technical Specifications</h2><p className="mb-3 text-xs text-text-secondary">Enter specifications as a valid JSON object.</p><textarea name="specifications" value={form.specifications} onChange={handleChange} rows={7} className={`${inputClass} font-mono text-xs`} /></section></> : <section className="rounded-xl border border-border p-4"><h3 className="font-bold text-brand-navy">Price & Inventory Summary</h3><p className="mt-2 text-sm text-text-secondary">Minimum variant price: ₹{getVariantTotals(variants).price.toFixed(2)} · Total variant stock: {getVariantTotals(variants).stock}</p><p className="mt-1 text-xs text-text-secondary">The backend recalculates product price and stock from these variants.</p><div className="mt-3 max-w-sm"><label className={labelClass}>Original Price (₹), optional</label><input name="original_price" type="number" min="0" step="0.01" value={form.original_price} onChange={handleChange} className={inputClass} /></div></section>}
+        {form.product_type !== "contact_lens" ? <><hr className="border-border" />
+          <section className="space-y-3 rounded-xl border border-border p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-bold text-brand-navy">{form.product_type === "eyewear" ? "Colour variants" : "Pack-size variants"}</h2><p className="mt-1 text-xs text-text-secondary">Enable this for independent variant images, prices and stock. Existing single-option products remain supported.</p></div><label className="flex items-center gap-2 text-sm font-semibold"><input type="checkbox" checked={useProductVariants} onChange={(e) => { setUseProductVariants(e.target.checked); setVariantType(form.product_type === "accessory" ? "pack_size" : "colour"); if (e.target.checked && !productVariants.length) setProductVariants([{ id: `variant-${Date.now()}`, name: "", color_code: form.product_type === "eyewear" ? "#171717" : "", price: form.price ?? "", original_price: form.original_price ?? "", stock: form.stock ?? 0, images: [], imageFiles: [] }]); }} className="h-4 w-4 accent-brand-teal" />Enable variants</label></div>
+            {useProductVariants && <EditProductVariants type={variantType} variants={productVariants} setVariants={setProductVariants} disabled={loading} />}
+          </section>
+          {!useProductVariants && <section><h2 className="mb-4 text-lg font-bold text-brand-navy">Pricing & Inventory (single option)</h2><div className="grid gap-4 md:grid-cols-2"><div><label className={labelClass}>Selling Price (₹) *</label><input name="price" type="number" min="0" step="0.01" value={form.price ?? ""} onChange={handleChange} className={inputClass} required /></div><div><label className={labelClass}>Original Price (₹)</label><input name="original_price" type="number" min="0" step="0.01" value={form.original_price} onChange={handleChange} className={inputClass} /></div><div><label className={labelClass}>Stock *</label><input name="stock" type="number" min="0" step="1" value={form.stock} onChange={handleChange} className={inputClass} required /></div></div><section className="mt-4"><h2 className="mb-2 text-lg font-bold text-brand-navy">Technical Specifications</h2><p className="mb-3 text-xs text-text-secondary">Enter specifications as a valid JSON object.</p><textarea name="specifications" value={form.specifications} onChange={handleChange} rows={7} className={`${inputClass} font-mono text-xs`} /></section></section>}
+        </> : <section className="rounded-xl border border-border p-4"><h3 className="font-bold text-brand-navy">Price & Inventory Summary</h3><p className="mt-2 text-sm text-text-secondary">Minimum variant price: ₹{getVariantTotals(variants).price.toFixed(2)} · Total variant stock: {getVariantTotals(variants).stock}</p><p className="mt-1 text-xs text-text-secondary">The backend recalculates product price and stock from these variants.</p><div className="mt-3 max-w-sm"><label className={labelClass}>Original Price (₹), optional</label><input name="original_price" type="number" min="0" step="0.01" value={form.original_price} onChange={handleChange} className={inputClass} /></div></section>}
 
         <section><h2 className="mb-4 text-lg font-bold text-brand-navy">Existing Product Images</h2><div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">{existingImages.map((image) => <div key={image.id} className="overflow-hidden rounded-xl border border-border bg-white"><img src={image.image_url} alt={form.name} className="h-32 w-full bg-surface-muted object-cover" /><button type="button" disabled={deletingImage === image.id} onClick={() => handleDeleteImage(image.id)} className="w-full bg-red-50 px-2 py-2 text-xs font-semibold text-danger transition hover:bg-red-100 disabled:opacity-50">{deletingImage === image.id ? "Deleting..." : "Remove Image"}</button></div>)}{!existingImages.length && <p className="col-span-full text-sm text-text-secondary">No existing images.</p>}</div></section>
         <section><h2 className="mb-3 text-lg font-bold text-brand-navy">Add More Images</h2><input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={handleNewImageSelection} className={inputClass} disabled={imageProcessing} /><p className="mt-2 text-xs text-text-secondary">JPG, PNG and WEBP. Images over 1 MB are rejected. Accepted images are optimized to approximately 280 KB.</p>{imageProcessing && <p className="mt-2 text-sm font-medium text-brand-teal">Optimizing images...</p>}{newImages.length > 0 && <p className="mt-2 text-sm text-brand-teal">{newImages.length} optimized image(s) ready.</p>}</section>

@@ -18,9 +18,26 @@ const getContactLensInfo = (product) => {
 };
 
 export default function ProductCard({ product }) {
-  const image = product.images?.[0]?.image_url;
-  const price = Number(product.price || 0);
-  const originalPrice = Number(product.original_price || 0);
+  const specifications = product.specifications && typeof product.specifications === "object"
+    ? product.specifications
+    : {};
+  const catalogVariants = Array.isArray(specifications.variants) ? specifications.variants : [];
+  const hasEyewearColourVariants = product.product_type === "eyewear" && specifications.variant_type === "colour" && catalogVariants.length > 0;
+  const hasAccessoryPackVariants = product.product_type === "accessory" && specifications.variant_type === "pack_size" && catalogVariants.length > 0;
+  const hasCatalogVariants = hasEyewearColourVariants || hasAccessoryPackVariants;
+  const availableCatalogVariants = catalogVariants.filter((variant) => Number(variant.stock) > 0);
+  const priceVariants = catalogVariants.filter((variant) => Number.isFinite(Number(variant.price)) && Number(variant.price) >= 0);
+  const originalPriceVariants = catalogVariants.filter((variant) => Number(variant.original_price) > 0);
+  const price = hasCatalogVariants && priceVariants.length
+    ? Math.min(...priceVariants.map((variant) => Number(variant.price)))
+    : Number(product.price || 0);
+  const originalPrice = hasCatalogVariants && originalPriceVariants.length
+    ? Math.min(...originalPriceVariants.map((variant) => Number(variant.original_price)))
+    : Number(product.original_price || 0);
+  const firstVariantImage = hasCatalogVariants
+    ? (availableCatalogVariants[0] || catalogVariants[0])?.images?.[0]
+    : null;
+  const image = (typeof firstVariantImage === "string" ? firstVariantImage : firstVariantImage?.image_url) || product.images?.[0]?.image_url;
   const hasDiscount = originalPrice > price && originalPrice > 0;
   const discount = hasDiscount
     ? Math.round(((originalPrice - price) / originalPrice) * 100)
@@ -51,7 +68,15 @@ export default function ProductCard({ product }) {
 
   const isOutOfStock = contactLensInfo
     ? availableVariants.length === 0
-    : Number(product.stock) <= 0;
+    : hasCatalogVariants
+      ? availableCatalogVariants.length === 0
+      : Number(product.stock) <= 0;
+  const colourLabels = hasEyewearColourVariants
+    ? catalogVariants.map((variant) => variant.name || variant.colour).filter(Boolean)
+    : [];
+  const packLabels = hasAccessoryPackVariants
+    ? catalogVariants.map((variant) => variant.name || variant.pack_size).filter(Boolean)
+    : [];
 
   return (
     <article className="group overflow-hidden rounded-2xl border border-border bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-card">
@@ -98,11 +123,24 @@ export default function ProductCard({ product }) {
             {product.name}
           </h3>
 
+          {hasEyewearColourVariants && colourLabels.length > 0 && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[10px] text-text-secondary">Colours:</span>
+              {catalogVariants.slice(0, 5).map((variant) => (
+                <span key={variant.id} title={variant.name || variant.colour || "Colour"} className="h-3.5 w-3.5 rounded-full border border-slate-300" style={{ backgroundColor: variant.hex || variant.color_hex || "#d1d5db" }} />
+              ))}
+              {catalogVariants.length > 5 && <span className="text-[10px] text-text-secondary">+{catalogVariants.length - 5}</span>}
+            </div>
+          )}
+
           {isAccessory ? (
             <div className="space-y-1">
               <span className="inline-flex rounded-full bg-[#E7F8FC] px-2 py-1 text-[10px] font-semibold text-[#087E89]">
                 Accessory
               </span>
+              {packLabels.length > 0 && (
+                <p className="text-[10px] text-text-secondary">Pack sizes: {packLabels.slice(0, 4).join(", ")}{packLabels.length > 4 ? ` +${packLabels.length - 4}` : ""}</p>
+              )}
               {product.category && (
                 <p className="text-[11px] text-text-secondary">{product.category}</p>
               )}
@@ -172,7 +210,7 @@ export default function ProductCard({ product }) {
 
           <div className="flex flex-wrap items-center gap-2 pt-1">
             <span className="text-base font-extrabold text-brand-navy sm:text-lg">
-              {contactLensInfo ? "From " : ""}₹{price.toLocaleString("en-IN")}
+              {contactLensInfo || hasCatalogVariants ? "From " : ""}₹{price.toLocaleString("en-IN")}
             </span>
             {hasDiscount && (
               <span className="text-xs text-text-secondary line-through">

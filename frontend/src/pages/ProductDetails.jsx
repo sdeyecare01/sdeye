@@ -47,6 +47,7 @@ export default function ProductDetails() {
   const [selectedImage, setSelectedImage] = useState("");
   const [selectedColor, setSelectedColor] = useState("");
   const [selectedSize, setSelectedSize] = useState("");
+  const [selectedCatalogVariantId, setSelectedCatalogVariantId] = useState("");
   const [quantity, setQuantity] = useState(1);
   const [selectedODVariant, setSelectedODVariant] = useState(null);
   const [selectedOSVariant, setSelectedOSVariant] = useState(null);
@@ -70,6 +71,7 @@ export default function ProductDetails() {
       setSelectedImage("");
       setSelectedColor("");
       setSelectedSize("");
+      setSelectedCatalogVariantId("");
       setQuantity(1);
       setSelectedODVariant(null);
       setSelectedOSVariant(null);
@@ -83,7 +85,20 @@ export default function ProductDetails() {
         if (cancelled) return;
 
         setProduct(data);
-        setSelectedImage(data.images?.[0]?.image_url || "");
+        const catalogVariants = Array.isArray(data.specifications?.variants)
+          ? data.specifications.variants
+          : [];
+        const hasCatalogVariants =
+          (data.product_type === "eyewear" && data.specifications?.variant_type === "colour") ||
+          (data.product_type === "accessory" && data.specifications?.variant_type === "pack_size");
+        const firstCatalogVariant = hasCatalogVariants
+          ? (catalogVariants.find((variant) => Number(variant.stock) > 0) || catalogVariants[0] || null)
+          : null;
+        setSelectedCatalogVariantId(firstCatalogVariant?.id ? String(firstCatalogVariant.id) : "");
+        const firstVariantImage = Array.isArray(firstCatalogVariant?.images)
+          ? firstCatalogVariant.images[0]
+          : "";
+        setSelectedImage(firstVariantImage || data.images?.[0]?.image_url || "");
         if (data.product_type === "accessory") {
           try {
             const categoryData = await getAccessoryCategories();
@@ -159,9 +174,41 @@ export default function ProductDetails() {
     product?.specifications &&
     typeof product.specifications === "object"
       ? Object.entries(product.specifications).filter(
-          ([key]) => key !== "variants"
+          ([key]) => !["variants", "variant_type"].includes(key)
         )
       : [];
+
+  const isContactLens = product?.product_type === "contact_lens";
+  const isAccessory = product?.product_type === "accessory";
+  const catalogVariantType = product?.specifications?.variant_type || "";
+  const catalogVariants = Array.isArray(product?.specifications?.variants)
+    ? product.specifications.variants
+    : [];
+  const hasCatalogVariants =
+    (product?.product_type === "eyewear" && catalogVariantType === "colour") ||
+    (isAccessory && catalogVariantType === "pack_size");
+  const selectedCatalogVariant = hasCatalogVariants
+    ? catalogVariants.find((variant) => String(variant.id) === String(selectedCatalogVariantId)) || null
+    : null;
+  const selectedVariantImages = Array.isArray(selectedCatalogVariant?.images)
+    ? selectedCatalogVariant.images.filter((url) => typeof url === "string" && url.trim())
+    : [];
+  const productGalleryImages = (product?.images || [])
+    .map((image) => image?.image_url)
+    .filter(Boolean);
+  const galleryImages = hasCatalogVariants && selectedVariantImages.length
+    ? selectedVariantImages
+    : productGalleryImages;
+  const firstSelectedVariantImage = selectedVariantImages[0] || productGalleryImages[0] || "";
+  const selectedCatalogVariantName = selectedCatalogVariant?.name || "";
+
+  useEffect(() => {
+    if (!hasCatalogVariants) return;
+    setSelectedImage(firstSelectedVariantImage);
+    setQuantity(1);
+    if (catalogVariantType === "colour") setSelectedColor(selectedCatalogVariantName);
+    if (catalogVariantType === "pack_size") setSelectedSize(selectedCatalogVariantName);
+  }, [selectedCatalogVariantId, hasCatalogVariants, firstSelectedVariantImage, catalogVariantType, selectedCatalogVariantName]);
 
   const contactLensSpecifications =
     product?.product_type === "contact_lens" &&
@@ -177,15 +224,16 @@ export default function ProductDetails() {
   const isPowerContactLens = contactLensSpecifications?.lens_type === "power";
   const isColourContactLens = contactLensSpecifications?.lens_type === "colour";
 
-  const price = Number(product?.price || 0);
-  const originalPrice = Number(product?.original_price || 0);
+  const price = Number(selectedCatalogVariant?.price ?? product?.price ?? 0);
+  const originalPrice = Number(selectedCatalogVariant?.original_price ?? product?.original_price ?? 0);
+  const selectedStock = hasCatalogVariants
+    ? Number(selectedCatalogVariant?.stock || 0)
+    : Number(product?.stock || 0);
   const hasDiscount = originalPrice > price && price > 0;
   const discountPercent = hasDiscount
     ? Math.round(((originalPrice - price) / originalPrice) * 100)
     : 0;
 
-  const isContactLens = product?.product_type === "contact_lens";
-  const isAccessory = product?.product_type === "accessory";
   const accessoryCategoryName =
     accessoryCategories.find(
       (category) => String(category.id) === String(product?.accessory_category_id)
@@ -257,23 +305,40 @@ export default function ProductDetails() {
       return;
     }
 
-    if (product.stock <= 0) {
-      alert("This product is currently out of stock.");
+    if (selectedStock <= 0 || (hasCatalogVariants && !selectedCatalogVariant)) {
+      alert("This option is currently out of stock. Please select another option.");
+      return;
+    }
+    if (quantity > selectedStock) {
+      alert(`Only ${selectedStock} item(s) are available for this option.`);
       return;
     }
 
+    const catalogVariantKey = hasCatalogVariants
+      ? `${catalogVariantType}:${selectedCatalogVariant.id}`
+      : "";
     const added = addToCart({
       id: product.id,
       name: product.name,
       price,
       image: selectedImage,
-      size: selectedSize || "Standard",
-      color: selectedColor || "Default",
+      size: catalogVariantType === "pack_size" ? (selectedCatalogVariant?.name || selectedSize || "Standard") : (selectedSize || "Standard"),
+      color: catalogVariantType === "colour" ? (selectedCatalogVariant?.name || selectedColor || "Default") : (selectedColor || "Default"),
+      variant_key: catalogVariantKey,
+      variant: hasCatalogVariants ? {
+        id: selectedCatalogVariant.id,
+        name: selectedCatalogVariant.name,
+        variant_type: catalogVariantType,
+        color_code: selectedCatalogVariant.color_code || "",
+        price,
+        original_price: originalPrice,
+        stock: selectedStock,
+      } : undefined,
       quantity,
       product_type: product.product_type || "eyewear",
       accessory_category_id: product.accessory_category_id || null,
       category: isAccessory ? accessoryCategoryName : (product.category || ""),
-      stock: isAccessory ? Number(product.stock || 0) : undefined,
+      stock: hasCatalogVariants || isAccessory ? selectedStock : undefined,
     });
 
     if (!added && isAccessory) {
@@ -320,11 +385,18 @@ Product Link: ${window.location.origin}/product/${product.id}
 
 Please confirm availability and ordering details.`;
     } else {
-      if (product.stock <= 0) {
-        alert("This product is currently out of stock.");
+      if (selectedStock <= 0 || (hasCatalogVariants && !selectedCatalogVariant)) {
+        alert("This option is currently out of stock. Please select another option.");
+        return;
+      }
+      if (quantity > selectedStock) {
+        alert(`Only ${selectedStock} item(s) are available for this option.`);
         return;
       }
 
+      const selectedOptionLabel = hasCatalogVariants
+        ? `${catalogVariantType === "colour" ? "Colour" : "Pack size"}: ${selectedCatalogVariant?.name || "Not selected"}`
+        : "";
       message = isAccessory
         ? `Hello Visiglasses,
 
@@ -333,6 +405,7 @@ I would like to order this accessory:
 Product: ${product.name}
 Brand: ${product.brand || "Not specified"}
 Category: ${accessoryCategoryName}
+${selectedOptionLabel}
 Quantity: ${quantity}
 Unit Price: ₹${formatPrice(price)}
 Total: ₹${formatPrice(price * quantity)}
@@ -352,7 +425,7 @@ Frame Type: ${product.frame_type || "Not specified"}
 Frame Shape: ${product.frame_shape || "Not specified"}
 Frame Material: ${product.frame_material || "Not specified"}
 Lens Type: ${product.lens_type || "Not specified"}
-Frame Color: ${selectedColor || "Not selected"}
+Frame Color: ${selectedCatalogVariant?.name || selectedColor || "Not selected"}
 Size: ${selectedSize || "Standard"}
 Quantity: ${quantity}
 Price: ₹${price}
@@ -391,7 +464,7 @@ Please share the availability and ordering details.`;
     );
   }
 
-  const isOutOfStock = Number(product.stock) <= 0;
+  const isOutOfStock = selectedStock <= 0;
 
   return (
     <section className="bg-page min-h-screen pt-5 pb-28 md:pb-16">
@@ -425,20 +498,19 @@ Please share the availability and ordering details.`;
               )}
             </div>
 
-            {product.images?.length > 1 && (
+            {galleryImages.length > 1 && (
               <div className="flex gap-3 mt-4 overflow-x-auto">
-                {product.images.map((img, index) => (
+                {galleryImages.map((imageUrl, index) => (
                   <button
-                    key={img.id || index}
-                    onClick={() => setSelectedImage(img.image_url)}
+                    key={`${imageUrl}-${index}`}
+                    type="button"
+                    onClick={() => setSelectedImage(imageUrl)}
                     className={`shrink-0 rounded-xl overflow-hidden border-2 ${
-                      selectedImage === img.image_url
-                        ? "border-brand-teal"
-                        : "border-transparent"
+                      selectedImage === imageUrl ? "border-brand-teal" : "border-transparent"
                     }`}
                   >
                     <img
-                      src={img.image_url}
+                      src={imageUrl}
                       alt={`${product.name} view ${index + 1}`}
                       className="w-20 h-20 object-cover"
                     />
@@ -482,6 +554,61 @@ Please share the availability and ordering details.`;
                 </>
               )}
             </div>
+
+            {/* Colour / pack-size variants */}
+            {hasCatalogVariants && (
+              <div className="space-y-3 rounded-2xl border border-border bg-white p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="font-semibold text-brand-navy">
+                    {catalogVariantType === "colour" ? "Choose Frame Colour" : "Choose Pack Size"}
+                  </p>
+                  {selectedCatalogVariant && (
+                    <span className="text-sm font-semibold text-brand-teal">
+                      {selectedCatalogVariant.name}
+                    </span>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {catalogVariants.map((variant) => {
+                    const active = String(variant.id) === String(selectedCatalogVariantId);
+                    const available = Number(variant.stock) > 0;
+                    return (
+                      <button
+                        key={variant.id}
+                        type="button"
+                        disabled={!available}
+                        onClick={() => setSelectedCatalogVariantId(String(variant.id))}
+                        className={`min-w-[104px] rounded-xl border px-3 py-2 text-left transition ${
+                          active
+                            ? "border-brand-teal bg-surface-soft ring-1 ring-brand-teal"
+                            : "border-border bg-white hover:border-brand-teal"
+                        } disabled:cursor-not-allowed disabled:opacity-40`}
+                      >
+                        {catalogVariantType === "colour" && (
+                          <span
+                            className="mb-2 block h-6 w-6 rounded-full border border-black/10"
+                            style={{ backgroundColor: variant.color_code || "#d1d5db" }}
+                            aria-hidden="true"
+                          />
+                        )}
+                        <span className="block text-sm font-semibold text-brand-navy">{variant.name}</span>
+                        <span className="mt-1 block text-xs text-text-secondary">₹{formatPrice(variant.price)}</span>
+                        <span className="mt-1 block text-[11px] text-text-secondary">
+                          {available ? `${variant.stock} available` : "Out of stock"}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {/* {selectedCatalogVariant && (
+                  <p className="text-xs text-text-secondary">
+                    {catalogVariantType === "colour"
+                      ? "Images and price update when you select a frame colour."
+                      : "Image, price and availability update when you select a pack size."}
+                  </p>
+                )} */}
+              </div>
+            )}
 
             {contactLensSpecifications && (
               <div className="rounded-2xl border border-[#D8EAF2] bg-white p-4 md:p-5">
@@ -685,7 +812,7 @@ Please share the availability and ordering details.`;
             </div>
 
             {/* Frame Colors */}
-            {!isAccessory && colors.length > 0 && (
+            {!isAccessory && !hasCatalogVariants && colors.length > 0 && (
               <div>
                 <p className="font-semibold text-brand-navy mb-3">
                   Frame Colour
@@ -766,7 +893,7 @@ Please share the availability and ordering details.`;
             )}
 
             {/* Specifications */}
-            {specifications.length > 0 && (
+            {/* {specifications.length > 0 && (
               <div>
                 <p className="font-semibold text-brand-navy mb-3">
                   {isAccessory ? "Accessory Specifications" : "Product Specifications"}
@@ -787,7 +914,7 @@ Please share the availability and ordering details.`;
                   ))}
                 </div>
               </div>
-            )}
+            )} */}
 
             {/* Quantity */}
             {!isContactLens && <div>
@@ -805,10 +932,10 @@ Please share the availability and ordering details.`;
                 <button
                   onClick={() =>
                     setQuantity((q) =>
-                      Math.min(Number(product.stock) || 1, q + 1)
+                      Math.min(selectedStock || 1, q + 1)
                     )
                   }
-                  disabled={isOutOfStock || quantity >= Number(product.stock)}
+                  disabled={isOutOfStock || quantity >= selectedStock}
                   className="w-10 h-10 rounded-lg border border-border text-brand-navy hover:bg-surface-soft disabled:opacity-40"
                 >
                   +
@@ -816,7 +943,7 @@ Please share the availability and ordering details.`;
                 <span className="text-sm text-text-secondary">
                   {isOutOfStock
                     ? "Out of stock"
-                    : `${product.stock} available`}
+                    : `${selectedStock} available`}
                 </span>
               </div>
             </div>}

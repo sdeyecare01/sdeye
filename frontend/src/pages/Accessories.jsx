@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Container from "../components/common/Container";
+import ProductCard from "../components/common/ProductCard";
 import {
   getAccessoryCategories,
   getProducts,
@@ -299,6 +300,37 @@ export default function Accessories() {
                 once accessories are added to the catalogue.
               </p>
             )}
+
+          {/* ACCESSORY PRODUCT PREVIEW */}
+          {!loading && !error && accessoryProducts.length > 0 && (
+            <section className="mt-9">
+              <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#078D9B] md:text-xs">
+                    Find your essentials
+                  </p>
+                  <h2 className="mt-1 text-xl font-extrabold tracking-tight text-[#102C52] md:text-2xl">
+                    Popular Accessories
+                  </h2>
+                  <p className="mt-1 text-sm text-[#60758A]">
+                    Compare available pack sizes and prices.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => navigate("/products?product_type=accessory")}
+                  className="text-xs font-bold text-[#078D9B] transition hover:text-[#102C52] md:text-sm"
+                >
+                  View All Accessories →
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 xl:grid-cols-4">
+                {accessoryProducts.slice(0, 8).map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            </section>
+          )}
 
         </Container>
       </section>

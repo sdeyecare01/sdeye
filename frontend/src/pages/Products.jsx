@@ -45,8 +45,25 @@ const FILTERS = [
   },
 ];
 
-const formatPrice = (value) =>
-  Number(value || 0).toLocaleString("en-IN");
+const formatPrice = (value) => Number(value || 0).toLocaleString("en-IN");
+
+// Use the lowest available variant price for catalogue filters and sorting.
+const getCataloguePrice = (product) => {
+  const specs = product?.specifications && typeof product.specifications === "object" ? product.specifications : {};
+  const variants = Array.isArray(specs.variants) ? specs.variants : [];
+  const isVariantProduct =
+    (product?.product_type === "eyewear" && specs.variant_type === "colour") ||
+    (product?.product_type === "accessory" && specs.variant_type === "pack_size");
+  if (isVariantProduct && variants.length) {
+    const availablePrices = variants
+      .filter((variant) => Number(variant.stock) > 0 && Number.isFinite(Number(variant.price)))
+      .map((variant) => Number(variant.price));
+    const allPrices = variants.map((variant) => Number(variant.price)).filter(Number.isFinite);
+    const prices = availablePrices.length ? availablePrices : allPrices;
+    if (prices.length) return Math.min(...prices);
+  }
+  return Number(product?.price || 0);
+};
 
 function FilterSection({ title, options, selected, onChange }) {
   return (
@@ -361,20 +378,20 @@ export default function Products() {
 
     if (minPrice !== "") {
       result = result.filter(
-        (p) => Number(p.price) >= Number(minPrice)
+        (p) => getCataloguePrice(p) >= Number(minPrice)
       );
     }
 
     if (maxPrice !== "") {
       result = result.filter(
-        (p) => Number(p.price) <= Number(maxPrice)
+        (p) => getCataloguePrice(p) <= Number(maxPrice)
       );
     }
 
     if (sort === "low") {
-      result.sort((a, b) => Number(a.price) - Number(b.price));
+      result.sort((a, b) => getCataloguePrice(a) - getCataloguePrice(b));
     } else if (sort === "high") {
-      result.sort((a, b) => Number(b.price) - Number(a.price));
+      result.sort((a, b) => getCataloguePrice(b) - getCataloguePrice(a));
     } else if (sort === "name") {
       result.sort((a, b) => a.name.localeCompare(b.name));
     } else {

@@ -214,21 +214,48 @@ def validate_payload(
 
 
 def get_contact_lens_summary(specifications: Dict[str, Any]):
-    """
-    Keep the legacy products.price and products.stock columns meaningful.
-    Variant prices and stocks remain authoritative in specifications.
-    """
+    """Keep legacy product price/stock columns meaningful for contact lenses."""
     variants = specifications.get("variants", [])
     if not variants:
         raise HTTPException(
             status_code=422,
             detail="At least one contact lens variant is required",
         )
-
     prices = [Decimal(str(item["price"])) for item in variants]
     total_stock = sum(int(item["stock"]) for item in variants)
-
     return float(min(prices)), total_stock
+
+
+def apply_product_variant_summary(data: Dict[str, Any]) -> Dict[str, Any]:
+    """Mirror variant totals into legacy columns for existing catalogue views.
+
+    Variant prices and stocks remain authoritative in specifications. Products
+    without the new variant_type key are left completely unchanged.
+    """
+    specifications = data.get("specifications") or {}
+    variant_type = specifications.get("variant_type")
+    if variant_type not in {"colour", "pack_size"}:
+        return data
+
+    variants = specifications.get("variants") or []
+    if not variants:
+        raise HTTPException(
+            status_code=422,
+            detail="At least one product variant is required",
+        )
+
+    data["price"] = float(min(Decimal(str(item["price"])) for item in variants))
+    data["stock"] = sum(int(item["stock"]) for item in variants)
+
+    original_prices = [
+        Decimal(str(item["original_price"]))
+        for item in variants
+        if item.get("original_price") is not None
+    ]
+    data["original_price"] = (
+        float(min(original_prices)) if original_prices else None
+    )
+    return data
 
 
 # ---------------------------------------------------------------------
@@ -297,6 +324,75 @@ async def upload_product_images(
         raise
 
 
+async def upload_variant_images(
+    variant_images: List[UploadFile],
+    variant_image_map: List[Dict[str, Any]],
+) -> tuple[Dict[str, List[str]], List[str]]:
+    """Upload variant images and return public URLs grouped by variant ID.
+
+    These files are stored in the existing product-images bucket. Their URLs
+    live in specifications.variants[].images; the general product gallery
+    remains in product_images as before.
+    """
+    if not variant_images:
+        if variant_image_map:
+            raise HTTPException(status_code=400, detail="Variant image map was supplied without variant image files")
+        return {}, []
+
+    if not variant_image_map:
+        raise HTTPException(status_code=400, detail="Variant image mapping is required")
+
+    mapping: Dict[str, List[int]] = {}
+    used_indices = set()
+    for item in variant_image_map:
+        variant_id = str(item.get("variant_id", "")).strip()
+        indices = item.get("file_indices", [])
+        if not variant_id or not isinstance(indices, list) or not indices:
+            raise HTTPException(status_code=400, detail="Each variant image mapping needs a variant ID and at least one file index")
+        if variant_id in mapping:
+            raise HTTPException(status_code=400, detail="Duplicate variant image mapping")
+        clean_indices = []
+        for index in indices:
+            if not isinstance(index, int) or index < 0 or index >= len(variant_images) or index in used_indices:
+                raise HTTPException(status_code=400, detail="Invalid or duplicate variant image file index")
+            used_indices.add(index)
+            clean_indices.append(index)
+        mapping[variant_id] = clean_indices
+
+    if used_indices != set(range(len(variant_images))):
+        raise HTTPException(status_code=400, detail="Every uploaded variant image must be assigned to exactly one variant")
+
+    content_types = {"jpg": "image/jpeg", "jpeg": "image/jpeg", "png": "image/png", "webp": "image/webp"}
+    uploaded_files: List[str] = []
+    urls_by_variant: Dict[str, List[str]] = {}
+    try:
+        for variant_id, indices in mapping.items():
+            urls_by_variant[variant_id] = []
+            for index in indices:
+                image = variant_images[index]
+                if not image.filename:
+                    raise HTTPException(status_code=400, detail="Invalid variant image filename")
+                extension = image.filename.rsplit(".", 1)[-1].lower()
+                if extension not in ALLOWED_EXTENSIONS:
+                    raise HTTPException(status_code=400, detail="Only JPG, JPEG, PNG and WEBP variant images are allowed")
+                file_bytes = await image.read()
+                if not file_bytes:
+                    raise HTTPException(status_code=400, detail="Empty variant image file")
+                if len(file_bytes) > MAX_IMAGE_SIZE:
+                    raise HTTPException(status_code=400, detail="Each variant image must be 300 KB or smaller")
+                filename = f"variant-{uuid.uuid4().hex}.{extension}"
+                try:
+                    supabase.storage.from_(BUCKET_NAME).upload(filename, file_bytes, {"content-type": content_types[extension]})
+                except Exception:
+                    raise HTTPException(status_code=500, detail="Variant image upload failed. Check Supabase Storage configuration.")
+                uploaded_files.append(filename)
+                urls_by_variant[variant_id].append(f"{SUPABASE_URL}/storage/v1/object/public/{BUCKET_NAME}/{filename}")
+        return urls_by_variant, uploaded_files
+    except Exception:
+        cleanup_uploaded_files(uploaded_files)
+        raise
+
+
 def remove_storage_image(image_url: str):
     filename = image_url.split("/")[-1].split("?")[0]
     if not filename:
@@ -350,6 +446,8 @@ async def add_product(
     is_active: bool = Form(True),
     is_offer: bool = Form(False),
     images: List[UploadFile] = File(...),
+    variant_images: Optional[List[UploadFile]] = File(None),
+    variant_image_map: Optional[str] = Form(None),
     db: Session = Depends(get_db),
     admin=Depends(get_current_admin),
 ):
@@ -362,6 +460,20 @@ async def add_product(
     parsed_frame_colors = parse_json_field(frame_colors, [])
     parsed_sizes = parse_json_field(sizes, [])
     parsed_specifications = parse_json_field(specifications, {})
+    parsed_variant_image_map = parse_json_field(variant_image_map, [])
+    if not isinstance(parsed_variant_image_map, list):
+        raise HTTPException(status_code=400, detail="variant_image_map must be a JSON list")
+    if variant_images and not parsed_variant_image_map:
+        raise HTTPException(status_code=400, detail="variant_image_map is required when variant images are uploaded")
+
+    # Reject mappings to unknown variant IDs before uploading anything.
+    if parsed_variant_image_map:
+        variant_ids = {str(item.get("id")) for item in parsed_specifications.get("variants", []) if isinstance(item, dict)}
+        mapped_ids = {str(item.get("variant_id", "")).strip() for item in parsed_variant_image_map if isinstance(item, dict)}
+        if mapped_ids != variant_ids:
+            raise HTTPException(status_code=400, detail="Every configured variant must have exactly one image mapping")
+    elif parsed_specifications.get("variant_type") in ("colour", "pack_size"):
+        raise HTTPException(status_code=400, detail="Upload at least one image for every product variant")
 
     validated = validate_payload(
         name=name,
@@ -398,14 +510,30 @@ async def add_product(
         data["price"], data["stock"] = get_contact_lens_summary(
             data["specifications"]
         )
+    else:
+        data = apply_product_variant_summary(data)
 
     product = Product(**data)
     uploaded_files: List[str] = []
+    uploaded_variant_files: List[str] = []
 
     try:
         db.add(product)
         db.flush()
         uploaded_files = await upload_product_images(images, product.id, db)
+        if parsed_variant_image_map:
+            urls_by_variant, uploaded_variant_files = await upload_variant_images(
+                variant_images or [], parsed_variant_image_map
+            )
+            updated_specifications = dict(product.specifications or {})
+            updated_variants = []
+            for variant in updated_specifications.get("variants", []):
+                updated_variant = dict(variant)
+                variant_id = str(updated_variant.get("id"))
+                updated_variant["images"] = urls_by_variant.get(variant_id, [])
+                updated_variants.append(updated_variant)
+            updated_specifications["variants"] = updated_variants
+            product.specifications = updated_specifications
         db.commit()
         db.refresh(product)
 
@@ -415,18 +543,18 @@ async def add_product(
         }
     except HTTPException:
         db.rollback()
-        cleanup_uploaded_files(uploaded_files)
+        cleanup_uploaded_files(uploaded_files + uploaded_variant_files)
         raise
     except IntegrityError:
         db.rollback()
-        cleanup_uploaded_files(uploaded_files)
+        cleanup_uploaded_files(uploaded_files + uploaded_variant_files)
         raise HTTPException(
             status_code=409,
             detail="Product could not be saved because of a database conflict",
         )
     except Exception:
         db.rollback()
-        cleanup_uploaded_files(uploaded_files)
+        cleanup_uploaded_files(uploaded_files + uploaded_variant_files)
         raise
 
 
@@ -502,6 +630,8 @@ async def update_product(
     is_active: bool = Form(True),
     is_offer: bool = Form(False),
     images: Optional[List[UploadFile]] = File(None),
+    variant_images: Optional[List[UploadFile]] = File(None),
+    variant_image_map: Optional[str] = Form(None),
     db: Session = Depends(get_db),
     admin=Depends(get_current_admin),
 ):
@@ -528,6 +658,26 @@ async def update_product(
         if specifications is None
         else parse_json_field(specifications, {})
     )
+    parsed_variant_image_map = parse_json_field(variant_image_map, [])
+    if not isinstance(parsed_variant_image_map, list):
+        raise HTTPException(status_code=400, detail="variant_image_map must be a JSON list")
+    if variant_images and not parsed_variant_image_map:
+        raise HTTPException(status_code=400, detail="variant_image_map is required when variant images are uploaded")
+    if parsed_specifications.get("variant_type") in ("colour", "pack_size"):
+        variant_items = parsed_specifications.get("variants", [])
+        if not isinstance(variant_items, list) or not variant_items:
+            raise HTTPException(status_code=422, detail="At least one product variant is required")
+        valid_ids = {str(item.get("id", "")).strip() for item in variant_items if isinstance(item, dict)}
+        mapped_ids = {str(item.get("variant_id", "")).strip() for item in parsed_variant_image_map if isinstance(item, dict)}
+        if not mapped_ids.issubset(valid_ids):
+            raise HTTPException(status_code=400, detail="Variant image mapping contains an unknown variant ID")
+        for item in variant_items:
+            if not isinstance(item, dict):
+                raise HTTPException(status_code=422, detail="Each variant must be an object")
+            if not item.get("images") and str(item.get("id", "")) not in mapped_ids:
+                raise HTTPException(status_code=422, detail=f"Variant '{item.get('name', '')}' must have at least one image")
+    elif variant_images or parsed_variant_image_map:
+        raise HTTPException(status_code=400, detail="Variant images are only supported for colour or pack_size products")
 
     validated = validate_payload(
         name=name,
@@ -558,14 +708,43 @@ async def update_product(
         data["price"], data["stock"] = get_contact_lens_summary(
             data["specifications"]
         )
+    else:
+        data = apply_product_variant_summary(data)
 
     uploaded_files: List[str] = []
+    uploaded_variant_files: List[str] = []
     try:
-        for field, value in data.items():
-            setattr(product, field, value)
-
         if images:
             uploaded_files = await upload_product_images(images, product.id, db)
+
+        if parsed_variant_image_map:
+            variant_ids = {str(item.get("id")) for item in data["specifications"].get("variants", [])}
+            mapped_ids = {str(item.get("variant_id", "")).strip() for item in parsed_variant_image_map if isinstance(item, dict)}
+            if not mapped_ids.issubset(variant_ids):
+                raise HTTPException(status_code=400, detail="Variant image mapping contains an unknown variant ID")
+            urls_by_variant, uploaded_variant_files = await upload_variant_images(
+                variant_images or [], parsed_variant_image_map
+            )
+            updated_specifications = dict(data["specifications"] or {})
+            updated_variants = []
+            for variant in updated_specifications.get("variants", []):
+                updated_variant = dict(variant)
+                variant_id = str(updated_variant.get("id"))
+                existing_urls = list(updated_variant.get("images") or [])
+                added_urls = urls_by_variant.get(variant_id, [])
+                if len(existing_urls) + len(added_urls) > 10:
+                    raise HTTPException(status_code=422, detail="A variant cannot have more than 10 images")
+                updated_variant["images"] = existing_urls + added_urls
+                updated_variants.append(updated_variant)
+            updated_specifications["variants"] = updated_variants
+            data["specifications"] = updated_specifications
+            # Re-run the schema after merging uploaded public URLs.
+            validated_after_upload = ProductCreate.model_validate(data)
+            data = validated_after_upload.model_dump(exclude={"images"})
+            data = apply_product_variant_summary(data)
+
+        for field, value in data.items():
+            setattr(product, field, value)
 
         db.commit()
         db.refresh(product)
@@ -576,18 +755,18 @@ async def update_product(
         }
     except HTTPException:
         db.rollback()
-        cleanup_uploaded_files(uploaded_files)
+        cleanup_uploaded_files(uploaded_files + uploaded_variant_files)
         raise
     except IntegrityError:
         db.rollback()
-        cleanup_uploaded_files(uploaded_files)
+        cleanup_uploaded_files(uploaded_files + uploaded_variant_files)
         raise HTTPException(
             status_code=409,
             detail="Product update failed because of a database conflict",
         )
     except Exception:
         db.rollback()
-        cleanup_uploaded_files(uploaded_files)
+        cleanup_uploaded_files(uploaded_files + uploaded_variant_files)
         raise
 
 

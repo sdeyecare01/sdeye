@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   getCart,
+  getCartTotals,
   removeFromCart,
   updateQuantity,
 } from "../utils/cart";
+import { getProductById } from "../services/productService";
 
 const WHATSAPP_NUMBER = "918077799516";
 
@@ -33,15 +35,7 @@ export default function Cart() {
     };
   }, []);
 
-  const total = cart.reduce(
-    (sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 0),
-    0
-  );
-
-  const totalQuantity = cart.reduce(
-    (sum, item) => sum + Number(item.quantity || 0),
-    0
-  );
+  const { total, quantity: totalQuantity } = getCartTotals(cart);
 
   const handleQuantityChange = (index, value) => {
     updateQuantity(index, Number(value));
@@ -53,56 +47,77 @@ export default function Cart() {
     refreshCart();
   };
 
-  const handleWhatsAppOrder = () => {
+  const handleWhatsAppOrder = async () => {
     if (cart.length === 0) return;
 
+    // Recheck active status and current stock for colour/pack-size variants.
+    // This is a pre-check only; stock is not reserved until the seller confirms.
+    const productCache = new Map();
+    const issues = [];
+
+    for (const item of cart) {
+      if (!productCache.has(String(item.id))) {
+        try {
+          productCache.set(String(item.id), await getProductById(item.id));
+        } catch {
+          productCache.set(String(item.id), null);
+        }
+      }
+
+      const latestProduct = productCache.get(String(item.id));
+      if (!latestProduct) {
+        issues.push(`${item.name}: product is unavailable or could not be checked.`);
+        continue;
+      }
+
+      if (item.variant_key && item.variant?.id != null) {
+        const latestVariants = Array.isArray(latestProduct.specifications?.variants)
+          ? latestProduct.specifications.variants
+          : [];
+        const latestVariant = latestVariants.find(
+          (variant) => String(variant.id) === String(item.variant.id)
+        );
+        if (!latestVariant) {
+          issues.push(`${item.name}: selected option is no longer available. Please remove it and select again.`);
+          continue;
+        }
+        const available = Math.max(0, Number(latestVariant.stock) || 0);
+        if (available < Number(item.quantity || 0)) {
+          issues.push(`${item.name} (${latestVariant.name || item.variant.name}): only ${available} available; your cart has ${item.quantity}.`);
+        }
+      } else if (item.product_type === "accessory") {
+        const available = Math.max(0, Number(latestProduct.stock) || 0);
+        if (available < Number(item.quantity || 0)) {
+          issues.push(`${item.name}: only ${available} available; your cart has ${item.quantity}.`);
+        }
+      }
+    }
+
+    if (issues.length) {
+      alert(`Please review your cart before ordering:\n\n${issues.join("\n")}`);
+      return;
+    }
+
+    const latestTotal = getCartTotals(cart).total;
     let message = "Hello Visiglasses,\n\nI would like to order:\n\n";
 
     cart.forEach((item, index) => {
-      const subtotal = Number(item.price || 0) * Number(item.quantity || 0);
+      const safe = getCartTotals([item]).items[0];
+      const subtotal = safe.price * safe.quantity;
+      const selectedOption = item.variant?.variant_type === "pack_size"
+        ? `Pack Size: ${item.variant.name || item.size || "Not selected"}`
+        : item.variant?.variant_type === "colour"
+          ? `Frame Colour: ${item.variant.name || item.color || "Not selected"}`
+          : "";
 
       if (item.product_type === "contact_lens") {
-        message += `${index + 1}. ${item.name}
-Eye: ${item.eye} (${item.eye === "OD" ? "Right Eye" : "Left Eye"})
-Lens Type: ${item.lens_type || "Contact Lens"}
-Variant: ${getContactLensVariantLabel(item)}
-Quantity: ${item.quantity}
-Unit Price: ₹${formatPrice(item.price)}
-Subtotal: ₹${formatPrice(subtotal)}
-Product Link: ${window.location.origin}/product/${item.id}
-
-`;
-      } else if (item.product_type === "accessory") {
-        message += `${index + 1}. ${item.name}
-Product Type: Accessory
-Brand: ${item.brand || "Not specified"}
-Category: ${item.category || "Accessories"}
-Quantity: ${item.quantity}
-Unit Price: ₹${formatPrice(item.price)}
-Subtotal: ₹${formatPrice(subtotal)}
-Product Link: ${window.location.origin}/product/${item.id}
-
-`;
+        message += `${index + 1}. ${item.name}\nEye: ${item.eye} (${item.eye === "OD" ? "Right Eye" : "Left Eye"})\nLens Type: ${item.lens_type || "Contact Lens"}\nVariant: ${getContactLensVariantLabel(item)}\nQuantity: ${safe.quantity}\nUnit Price: ₹${formatPrice(safe.price)}\nSubtotal: ₹${formatPrice(subtotal)}\nProduct Link: ${window.location.origin}/product/${item.id}\n\n`;
       } else {
-        message += `${index + 1}. ${item.name}
-Brand: ${item.brand || "Not specified"}
-Frame Colour: ${item.color || "Default"}
-Frame Size: ${item.size || "Standard"}
-Quantity: ${item.quantity}
-Price: ₹${formatPrice(item.price)}
-Subtotal: ₹${formatPrice(subtotal)}
-Product Link: ${window.location.origin}/product/${item.id}
-
-`;
+        message += `${index + 1}. ${item.name}\nProduct Type: ${item.product_type || "Eyewear"}\n${selectedOption ? `${selectedOption}\n` : ""}Frame Size: ${item.size || "Standard"}\nQuantity: ${safe.quantity}\nUnit Price: ₹${formatPrice(safe.price)}\nSubtotal: ₹${formatPrice(subtotal)}\nProduct Link: ${window.location.origin}/product/${item.id}\n\n`;
       }
     });
 
-    message += `Total Amount: ₹${formatPrice(total)}
-
-Please confirm availability and ordering details.
-
-Thank you.`;
-
+    message += `Total Amount: ₹${formatPrice(latestTotal)}\n\nPlease confirm final availability and ordering details.\n\nThank you.`;
     const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
     window.open(url, "_blank", "noopener,noreferrer");
   };
@@ -192,14 +207,20 @@ Thank you.`;
                         ) : item.product_type === "accessory" ? (
                           <>
                             <p>Category: {item.category || "Accessories"}</p>
+                            {item.variant?.variant_type === "pack_size" && (
+                              <p className="font-semibold text-brand-navy">Pack Size: {item.variant.name || item.size}</p>
+                            )}
                             {Number.isFinite(Number(item.stock)) && (
-                              <p>{Number(item.stock)} available</p>
+                              <p>{Number(item.stock)} available for this option</p>
                             )}
                           </>
                         ) : (
                           <>
-                            <p>Frame Colour: {item.color || "Default"}</p>
+                            <p>Frame Colour: {item.variant?.variant_type === "colour" ? item.variant.name : (item.color || "Default")}</p>
                             <p>Frame Size: {item.size || "Standard"}</p>
+                            {item.variant?.variant_type === "colour" && Number.isFinite(Number(item.variant.stock)) && (
+                              <p>{Number(item.variant.stock)} available for this colour</p>
+                            )}
                           </>
                         )}
                       </div>
@@ -223,9 +244,10 @@ Thank you.`;
                           <button
                             onClick={() => handleQuantityChange(index, item.quantity + 1)}
                             disabled={
-                              (isContactLens &&
+                              ((isContactLens || item.variant_key) &&
                                 Number(item.quantity) >= Number(item.variant?.stock || 0)) ||
                               (item.product_type === "accessory" &&
+                                !item.variant_key &&
                                 Number.isFinite(Number(item.stock)) &&
                                 Number(item.quantity) >= Number(item.stock))
                             }
