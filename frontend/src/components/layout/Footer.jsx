@@ -135,7 +135,7 @@ export default function Footer() {
   };
 
   return (
-    <footer className="relative mt-12 mb-2 mx-2 overflow-hidden
+    <footer className="relative mt-12 mb-2 overflow-hidden
       rounded-[22px] bg-brand-navy text-white
       pb-20 md:pb-0">
 
