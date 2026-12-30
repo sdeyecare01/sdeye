@@ -636,40 +636,64 @@ Please confirm lens options, final price and availability. I can share my prescr
 
               
               {/* Swipeable product gallery: swipe the image itself to see more views */}
-                <div
-                  ref={galleryScrollRef}
-                  onScroll={handleGalleryScroll}
-                  className="relative -mx-4 flex w-[calc(100%+2rem)]
-                    snap-x snap-mandatory overflow-x-auto overflow-y-hidden
-                    scroll-smooth bg-white sm:mx-0 sm:w-full
-                    [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                >
+               
+{/* Product gallery with floating back button */}
+<div className="relative">
 
-                  
-                {galleryImages.length > 0 ? (
-                  galleryImages.map((imageUrl, index) => (
-                    <div
-                      key={`${imageUrl}-${index}`}
-                      className="flex aspect-square w-full min-w-full shrink-0
-                        snap-center items-center justify-center
-                        overflow-hidden bg-white"
-                    >
-                      <img
-                        src={imageUrl}
-                        alt={`${product.name} view ${index + 1}`}
-                        draggable="false"
-                        className="block h-full w-full select-none object-contain
-                          object-center"
-                      />
-                    </div>
-                  ))
-                ) : (
-                  <div className="flex aspect-square w-full min-w-full
-                    items-center justify-center text-sm text-slate-400">
-                    No product image available
-                  </div>
-                )}
-              </div>
+  {/* BACK BUTTON ON IMAGE */}
+  <button
+    type="button"
+    onClick={() => navigate(-1)}
+    aria-label="Go back"
+    className="absolute left-3 top-3 z-30
+      flex h-9 w-9 items-center justify-center
+      rounded-full bg-white/90 shadow-md
+      backdrop-blur-sm transition-all duration-200
+      hover:scale-110 hover:bg-white active:scale-95"
+  >
+    <img
+      src="/back.png"
+      alt="Back"
+      className="h-7 w-7 object-contain"
+    />
+  </button>
+
+  {/* SWIPEABLE PRODUCT IMAGES */}
+  <div
+    ref={galleryScrollRef}
+    onScroll={handleGalleryScroll}
+    className="flex w-full snap-x snap-mandatory
+      overflow-x-auto overflow-y-hidden scroll-smooth
+      bg-white [scrollbar-width:none]
+      [&::-webkit-scrollbar]:hidden"
+  >
+    {galleryImages.length > 0 ? (
+      galleryImages.map((imageUrl, index) => (
+        <div
+          key={`${imageUrl}-${index}`}
+          className="flex aspect-square w-full min-w-full
+            shrink-0 snap-center items-center justify-center
+            overflow-hidden bg-white"
+        >
+          <img
+            src={imageUrl}
+            alt={`${product.name} view ${index + 1}`}
+            draggable="false"
+            className="block h-full w-full select-none
+              object-contain object-center"
+          />
+        </div>
+      ))
+    ) : (
+      <div className="flex aspect-square w-full min-w-full
+        items-center justify-center text-sm text-slate-400">
+        No product image available
+      </div>
+    )}
+  </div>
+
+</div>
+
             </div>
 
             {galleryImages.length > 0 && (
