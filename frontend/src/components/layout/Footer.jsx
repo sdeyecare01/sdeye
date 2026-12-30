@@ -303,8 +303,8 @@ export default function Footer() {
           md:mt-10 md:pt-6">
 
           <div className="flex flex-wrap items-center
-            justify-between gap-x-4 gap-y-2
-            text-[10px] sm:text-xs text-white/60">
+            justify-between gap-x-4 gap-y-2 px-8
+            text-[11px] sm:text-xs text-white/60">
 
             {/* COPYRIGHT */}
             <p>
