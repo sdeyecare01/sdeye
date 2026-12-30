@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -6,25 +7,122 @@ import {
   Mail,
   Phone,
   MessageCircle,
-
   Copy,
   Check,
-  ExternalLink,
 } from "lucide-react";
 
 export default function Footer() {
+
+
+
+  const SocialIcon = ({ name, size = 23 }) => {
+    return (
+      <svg
+        width={size}
+        height={size}
+        viewBox="0 0 24 24"
+        xmlns="http://www.w3.org/2000/svg"
+        fill="none"
+      >
+        {name === "Instagram" && (
+          <>
+            <rect
+              x="3"
+              y="3"
+              width="18"
+              height="18"
+              rx="5"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              fill="none"
+            />
+            <circle
+              cx="12"
+              cy="12"
+              r="4"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              fill="none"
+            />
+            <circle
+              cx="17.8"
+              cy="6.5"
+              r="1.2"
+              fill="currentColor"
+            />
+          </>
+        )}
+
+        {name === "YouTube" && (
+          <>
+            <rect
+              x="2"
+              y="4"
+              width="20"
+              height="16"
+              rx="5"
+              fill="currentColor"
+            />
+            <path
+              d="M10 8.5L16 12L10 15.5Z"
+              fill="#0D2747"
+            />
+          </>
+        )}
+
+        {name === "Facebook" && (
+          <>
+            <circle
+              cx="12"
+              cy="12"
+              r="11"
+              fill="currentColor"
+            />
+            <path
+              d="M13.5 21V13.2H16.1L16.5 10.1H13.5V8.2
+                C13.5 7.3 13.8 6.7 15.1 6.7H16.6V3.9
+                C16.1 3.8 15.2 3.7 14.2 3.7
+                C11.5 3.7 10 5.3 10 8V10.1H7.5V13.2H10V21Z"
+              fill="#0D2747"
+            />
+          </>
+        )}
+      </svg>
+    );
+  };
+
+
+
   const [showContact, setShowContact] = useState(false);
   const [copied, setCopied] = useState("");
 
-  // UPDATE THESE DETAILS
   const contact = {
     name: "Kunal",
     role: "Developer | Visiglasses",
     email: "withkunal0405@gmail.com",
     phone: "+91 9368836901",
     whatsapp: "919368836901",
-    linkedin: " ",
   };
+
+  // Replace these URLs with your actual social profiles.
+
+
+  const socialLinks = [
+    {
+      name: "Instagram",
+      url: "https://www.instagram.com/",
+    },
+    {
+      name: "YouTube",
+      url: "https://www.youtube.com/",
+    },
+    {
+      name: "Facebook",
+      url: "https://www.facebook.com/",
+    },
+  ];
+
+
 
   const copyText = async (value, type) => {
     try {
@@ -37,123 +135,207 @@ export default function Footer() {
   };
 
   return (
-    <footer className="bg-brand-navy text-white mt-16 pb-20 md:pb-0">
-      <div className="max-w-7xl mx-auto px-6 py-12">
+    <footer className="relative mt-12 mb-2 mx-2 overflow-hidden
+      rounded-[22px] bg-brand-navy text-white
+      pb-20 md:pb-0">
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+      {/* MAIN FOOTER */}
+      <div className="mx-auto max-w-7xl px-5 sm:px-8
+        pt-9 pb-7 md:px-10 md:pt-12 md:pb-9">
 
-          {/* BRAND */}
-          <div className="lg:col-span-2">
-            <Link to="/" className="inline-flex items-center gap-2">
+        {/* THREE COLUMN STRUCTURE */}
+        <div className="grid grid-cols-[1.35fr_0.85fr_1fr]
+          gap-3 sm:gap-6 md:grid-cols-[1.5fr_0.8fr_1fr]
+          md:gap-12">
+
+          {/* BRAND SECTION */}
+          <div className="min-w-0">
+
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5"
+            >
               <img
                 src="/logo.png"
                 alt="Visiglasses"
-                className="h-12 w-auto object-contain"
+                className="h-8 w-8 sm:h-10 sm:w-10
+                  object-contain"
               />
+              
 
-              <span className="text-2xl font-extrabold text-white">
-                Visi<span className="text-brand-cyan">glasses</span>
+              <span className="text-[14px] sm:text-xl
+                font-extrabold tracking-tight text-white
+                "
+                style={{ fontFamily: "'Baloo 2', cursive" }}
+                >
+                Visi<span className="text-brand-teal">
+                  glasses
+                </span>
               </span>
             </Link>
 
-            <p className="text-white/65 text-sm leading-7 mt-5 max-w-md">
-              Discover eyewear that complements your style.
-              Explore eyeglasses, sunglasses, contact lenses and
-              kids' eyewear at Visiglasses.
+            <p className="mt-3 text-[10px] sm:text-sm
+              leading-[1.6] text-white/70">
+              Discover eyewear that complements your
+              style. Explore eyeglasses, sunglasses,
+              contact lenses and kids' eyewear at
+              Visiglasses.
             </p>
+
+            {/* SOCIAL MEDIA */}
+
+
+          <div className="mt-5 flex items-center gap-4 sm:gap-5">
+            {socialLinks.map((social) => (
+              <a
+                key={social.name}
+                href={social.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={social.name}
+                className="flex items-center justify-center
+                  text-white transition-all duration-300
+                  hover:text-brand-cyan hover:-translate-y-1"
+              >
+                <SocialIcon name={social.name} size={23} />
+              </a>
+            ))}
           </div>
 
-          {/* SHOP */}
-          <div>
-            <h3 className="font-bold text-lg mb-4 text-white">
+
+          </div>
+
+          {/* SHOP EYEWEAR */}
+          <div className="min-w-0">
+
+            <h3 className="mb-3 text-[12px] sm:text-base
+              font-bold text-white whitespace-nowrap">
               Shop Eyewear
             </h3>
 
-            <div className="flex flex-col gap-3 text-sm text-white/65">
-              <Link to="/products?category=Eyeglasses"
-                className="transition-colors hover:text-brand-cyan">
+            <div className="flex flex-col gap-2.5
+              text-[10px] sm:text-sm text-white/70">
+
+              <Link
+                to="/products?category=Eyeglasses"
+                className="transition-colors hover:text-brand-cyan"
+              >
                 Eyeglasses
               </Link>
 
-              <Link to="/products?category=Sunglasses"
-                className="transition-colors hover:text-brand-cyan">
+              <Link
+                to="/products?category=Sunglasses"
+                className="transition-colors hover:text-brand-cyan"
+              >
                 Sunglasses
               </Link>
 
-              <Link to="/contact-lenses"
-                className="transition-colors hover:text-brand-cyan">
+              <Link
+                to="/contact-lenses"
+                className="transition-colors hover:text-brand-cyan"
+              >
                 Contact Lens
               </Link>
 
-              <Link to="/products?category=Kids"
-                className="transition-colors hover:text-brand-cyan">
+              <Link
+                to="/products?category=Kids"
+                className="transition-colors hover:text-brand-cyan"
+              >
                 Kids Collection
               </Link>
+
             </div>
           </div>
 
           {/* INFORMATION */}
-          <div>
-            <h3 className="font-bold text-lg mb-4 text-white">
+          <div className="min-w-0">
+
+            <h3 className="mb-3 text-[12px] sm:text-base
+              font-bold text-white whitespace-nowrap">
               Information
             </h3>
 
-            <div className="flex flex-col gap-3 text-sm text-white/65">
-              <Link to="/about"
-                className="transition-colors hover:text-brand-cyan">
+            <div className="flex flex-col gap-2.5
+              text-[10px] sm:text-sm text-white/70">
+
+              <Link
+                to="/about"
+                className="transition-colors hover:text-brand-cyan"
+              >
                 About Us
               </Link>
 
-              <Link to="/contact"
-                className="transition-colors hover:text-brand-cyan">
+              <Link
+                to="/contact"
+                className="transition-colors hover:text-brand-cyan"
+              >
                 Contact Us
               </Link>
 
-              <Link to="/privacy"
-                className="transition-colors hover:text-brand-cyan">
+              <Link
+                to="/privacy"
+                className="transition-colors hover:text-brand-cyan"
+              >
                 Privacy Policy
               </Link>
 
-              <Link to="/terms"
-                className="transition-colors hover:text-brand-cyan">
+              <Link
+                to="/terms"
+                className="transition-colors hover:text-brand-cyan"
+              >
                 Terms & Conditions
               </Link>
 
-              <Link to="/refund"
-                className="transition-colors hover:text-brand-cyan">
+              <Link
+                to="/refund"
+                className="transition-colors hover:text-brand-cyan"
+              >
                 Refund Policy
               </Link>
+
             </div>
           </div>
 
         </div>
 
-        {/* COPYRIGHT */}
-        <div className="border-t border-white/15 mt-10 pt-6
-          text-center text-sm text-white/50">
+        {/* BOTTOM DIVIDER */}
+        <div className="mt-8 border-t border-white/20 pt-5
+          md:mt-10 md:pt-6">
 
-          © {new Date().getFullYear()} Visiglasses.
-          All rights reserved.
+          <div className="flex flex-wrap items-center
+            justify-between gap-x-4 gap-y-2
+            text-[10px] sm:text-xs text-white/60">
 
-          <p className="mt-2">
-            Developed by{" "}
-            <button
-              onClick={() => setShowContact(true)}
-              className="font-semibold text-brand-cyan
-                hover:text-white transition-all duration-300
-                hover:underline underline-offset-4 cursor-pointer"
-            >
-              Kunal
-            </button>
-          </p>
+            {/* COPYRIGHT */}
+            <p>
+              © {new Date().getFullYear()} Visiglasses.
+              All rights reserved.
+            </p>
+
+            {/* DEVELOPER CREDIT */}
+            <p>
+              Developed by{" "}
+              <button
+                onClick={() => setShowContact(true)}
+                className="font-semibold text-brand-cyan
+                  hover:text-white transition-colors
+                  hover:underline underline-offset-4"
+              >
+                Kunal
+              </button>
+            </p>
+
+          </div>
         </div>
+
       </div>
 
-      {/* CONTACT POPUP */}
+      {/* CONTACT POPUP - EXISTING FUNCTIONALITY */}
       {showContact && (
         <div
           className="fixed inset-0 z-[100] flex items-center
-            justify-center bg-black/60 backdrop-blur-sm px-4 py-6"
+            justify-center bg-black/60 backdrop-blur-sm
+            px-4 py-6"
           onClick={() => setShowContact(false)}
         >
           <div
@@ -164,8 +346,8 @@ export default function Footer() {
           >
 
             {/* HEADER */}
-            <div className="relative bg-brand-navy px-6 pt-8 pb-9
-              text-center text-white">
+            <div className="relative bg-brand-navy px-6
+              pt-8 pb-9 text-center text-white">
 
               <button
                 onClick={() => setShowContact(false)}
@@ -179,7 +361,8 @@ export default function Footer() {
               <div className="mx-auto mb-4 flex h-20 w-20
                 items-center justify-center rounded-full
                 border-4 border-white/20 bg-brand-cyan
-                text-brand-navy shadow-lg">
+                text-brand-navy shadow-lg"
+              >
                 <UserRound size={38} />
               </div>
 
@@ -201,15 +384,19 @@ export default function Footer() {
             <div className="p-6 space-y-3">
 
               {/* EMAIL */}
-              <div className="flex items-center gap-3 rounded-2xl
-                border border-gray-100 bg-gray-50 p-3">
+              <div className="flex items-center gap-3
+                rounded-2xl border border-gray-100
+                bg-gray-50 p-3">
 
-                <div className="rounded-xl bg-blue-100 p-3 text-blue-600">
+                <div className="rounded-xl bg-blue-100
+                  p-3 text-blue-600">
                   <Mail size={20} />
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs text-gray-400">Email Address</p>
+                  <p className="text-xs text-gray-400">
+                    Email Address
+                  </p>
                   <p className="truncate text-sm font-semibold">
                     {contact.email}
                   </p>
@@ -228,15 +415,19 @@ export default function Footer() {
               </div>
 
               {/* PHONE */}
-              <div className="flex items-center gap-3 rounded-2xl
-                border border-gray-100 bg-gray-50 p-3">
+              <div className="flex items-center gap-3
+                rounded-2xl border border-gray-100
+                bg-gray-50 p-3">
 
-                <div className="rounded-xl bg-green-100 p-3 text-green-600">
+                <div className="rounded-xl bg-green-100
+                  p-3 text-green-600">
                   <Phone size={20} />
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs text-gray-400">Phone Number</p>
+                  <p className="text-xs text-gray-400">
+                    Phone Number
+                  </p>
                   <p className="text-sm font-semibold">
                     {contact.phone}
                   </p>
@@ -261,10 +452,10 @@ export default function Footer() {
                   href={`https://wa.me/${contact.whatsapp}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2
-                    rounded-xl bg-green-500 py-3 text-sm
-                    font-bold text-white hover:bg-green-600
-                    transition"
+                  className="flex items-center justify-center
+                    gap-2 rounded-xl bg-green-500 py-3
+                    text-sm font-bold text-white
+                    hover:bg-green-600 transition"
                 >
                   <MessageCircle size={18} />
                   WhatsApp
@@ -272,29 +463,14 @@ export default function Footer() {
 
                 <a
                   href={`mailto:${contact.email}`}
-                  className="flex items-center justify-center gap-2
-                    rounded-xl bg-blue-600 py-3 text-sm
-                    font-bold text-white hover:bg-blue-700
-                    transition"
+                  className="flex items-center justify-center
+                    gap-2 rounded-xl bg-blue-600 py-3
+                    text-sm font-bold text-white
+                    hover:bg-blue-700 transition"
                 >
                   <Mail size={18} />
                   Email Me
                 </a>
-
-                {/* <a
-                  href={contact.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="col-span-2 flex items-center
-                    justify-center gap-2 rounded-xl
-                    border border-gray-200 py-3 text-sm
-                    font-bold text-gray-700 hover:bg-gray-100
-                    transition"
-                >
-                  <Linkedin size={18} />
-                  Connect on LinkedIn
-                  <ExternalLink size={15} />
-                </a> */}
 
               </div>
 
@@ -306,6 +482,7 @@ export default function Footer() {
           </div>
         </div>
       )}
+
     </footer>
   );
 }
