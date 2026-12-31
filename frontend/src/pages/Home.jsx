@@ -359,8 +359,11 @@ export default function Home() {
             md:min-w-[160px] md:gap-2 md:rounded-[20px]
             md:py-4"
         >
-          <Glasses className="h-5 w-5 text-[#087E89]
-            md:h-7 md:w-7" />
+<img
+  src="/sunglasses.svg"
+  alt="Sunglasses"
+  className="h-5 w-12 object-contain md:h-7 md:w-7"
+/>
 
           <span className="text-center text-[9px]
             font-extrabold leading-tight md:text-base">
