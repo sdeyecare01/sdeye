@@ -127,7 +127,19 @@ export default function ProductCard({ product }) {
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="text-[10px] text-text-secondary">Colours:</span>
               {catalogVariants.slice(0, 5).map((variant) => (
-                <span key={variant.id} title={variant.name || variant.colour || "Colour"} className="h-3.5 w-3.5 rounded-full border border-slate-300" style={{ backgroundColor: variant.hex || variant.color_hex || "#d1d5db" }} />
+                // <span key={variant.id} title={variant.name || variant.colour || "Colour"} className="h-3.5 w-3.5 rounded-full border border-slate-300" style={{ backgroundColor: variant.hex || variant.color_hex || "#d1d5db" }} />
+<span
+  key={variant.id}
+  title={variant.name || variant.colour || "Colour"}
+  className="h-4 w-4 shrink-0 rounded-full border border-slate-300 shadow-sm"
+  style={{
+    backgroundColor:
+      variant.color_code ||
+      variant.hex ||
+      variant.color_hex ||
+      "#d1d5db",
+  }}
+/>                
               ))}
               {catalogVariants.length > 5 && <span className="text-[10px] text-text-secondary">+{catalogVariants.length - 5}</span>}
             </div>
