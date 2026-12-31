@@ -198,7 +198,9 @@ export default function Products() {
       document.body.style.overflow = "";
     };
   }, [showFilters]);
-  // Read category from URL
+  // Read category and selected filters from the URL.
+  // This makes Home-page collection navigation apply the same filters
+  // as selecting the checkboxes manually on this page.
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const urlCategory = params.get("category");
@@ -217,6 +219,19 @@ export default function Products() {
     } else {
       setCategory("");
     }
+
+    const matchOption = (key, value) => {
+      if (!value) return [];
+      const option = FILTERS.find((filter) => filter.key === key)?.options
+        .find((item) => item.toLowerCase() === value.trim().toLowerCase());
+      return option ? [option] : [];
+    };
+
+    setFilters((previous) => ({
+      ...previous,
+      gender: matchOption("gender", params.get("gender")),
+      frame_material: matchOption("frame_material", params.get("frame_material")),
+    }));
   }, [location.search]);
 
   const updateCategory = (value) => {

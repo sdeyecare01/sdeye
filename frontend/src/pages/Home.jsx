@@ -674,7 +674,7 @@ export default function Home() {
 
                   {[
                     {
-                      name: "Fiber",
+                      name: "Fibre",
                       description: "Lightweight everyday frames",
                       icon: "◉",
                     },
