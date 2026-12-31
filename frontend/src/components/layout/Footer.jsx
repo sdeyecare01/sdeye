@@ -110,7 +110,7 @@ export default function Footer() {
   const socialLinks = [
     {
       name: "Instagram",
-      url: "https://www.instagram.com/",
+      url: "https://www.instagram.com/visiglasses.india?avpt=MTYzcXIyMTI5a2V6aA==",
     },
     {
       name: "YouTube",

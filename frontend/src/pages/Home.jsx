@@ -2,7 +2,13 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Container from "../components/common/Container";
-import { ShoppingCart, Glasses } from "lucide-react";
+import {
+  ShoppingCart,
+  Glasses,
+  Sparkles,
+  Heart,
+  MessageCircle
+} from "lucide-react";
 import { getProducts, getAccessoryCategories } from "../services/productService";
 import { Eye, Baby } from "lucide-react";
 import ProductCard from "../components/common/ProductCard";
@@ -178,7 +184,7 @@ export default function Home() {
 
   const featuredProducts = products
     .filter((product) => product.is_featured)
-    .slice(0, 4);
+    .slice(0, 6);
 
   const latestProducts = [...products]
     .sort((a, b) => Number(b.id) - Number(a.id))
@@ -986,11 +992,26 @@ export default function Home() {
               </button>
             </div>
           )}
+
+
+<div className="mt-3 flex w-full justify-center">
+  <button
+    type="button"
+    onClick={() => navigate("/products")}
+    className="inline-flex rounded-full bg-brand-teal
+      px-9 py-3 text-s font-bold text-white
+      shadow-sm transition-all hover:shadow-md
+      hover:scale-105"
+  >
+    View All
+  </button>
+</div>
+
         </Container>
       </section>
 
       {/* BENEFITS */}
-      <section className="py-14 bg-surface-muted">
+      {/* <section className="py-14 bg-surface-muted">
         <Container>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 text-center">
 
@@ -1026,7 +1047,150 @@ export default function Home() {
 
           </div>
         </Container>
-      </section>
+      </section> */}
+
+{/* WHY CHOOSE VISIGLASSES */}
+<section className="relative overflow-hidden bg-gradient-to-b
+  from-[#F2F9FF] via-[#EAF8FF] to-[#F2F9FF]
+  px-3 py-10 sm:px-5 md:py-14">
+
+  <Container>
+
+    {/* SECTION HEADING */}
+    <div className="mb-7 text-center md:mb-9">
+
+      <p className="text-[10px] font-extrabold uppercase
+        tracking-[0.22em] text-[#078D9B] sm:text-xs">
+        The Visiglasses Experience
+      </p>
+
+      <h2 className="mt-2 text-xl font-extrabold
+        tracking-tight text-[#102C52]
+        sm:text-2xl md:text-3xl">
+        More Than Just Eyewear
+      </h2>
+
+      <p className="mx-auto mt-2 max-w-md text-xs
+        leading-relaxed text-[#60758B] sm:text-sm">
+        Discover the perfect combination of style,
+        comfort and effortless shopping.
+      </p>
+
+    </div>
+
+    {/* BENEFIT CARDS */}
+    <div className="grid grid-cols-1 gap-3
+      sm:grid-cols-3 sm:gap-4 md:gap-5">
+
+      {/* CARD 1 */}
+      <div className="group flex items-center gap-4
+        rounded-2xl border border-[#D9EDF5]
+        bg-white/85 p-4 shadow-[0_4px_15px_rgba(16,44,82,0.04)]
+        transition-all duration-300
+        hover:-translate-y-1 hover:border-[#13B9D5]
+        hover:shadow-[0_8px_22px_rgba(16,44,82,0.09)]
+        sm:flex-col sm:gap-3 sm:p-5 sm:text-center
+        md:p-6">
+
+        <div className="flex h-12 w-12 shrink-0
+          items-center justify-center rounded-2xl
+          bg-[#E5F8FC] text-[#078D9B]
+          transition-transform duration-300
+          group-hover:scale-110 sm:h-14 sm:w-14">
+
+          <Sparkles className="h-6 w-6" />
+
+        </div>
+
+        <div>
+          <h3 className="text-sm font-extrabold
+            text-[#102C52] md:text-base">
+            Curated Styles
+          </h3>
+
+          <p className="mt-1 text-[11px] leading-relaxed
+            text-[#60758B] sm:text-xs">
+            Explore eyewear styles for every occasion
+            and express your unique personality.
+          </p>
+        </div>
+
+      </div>
+
+      {/* CARD 2 */}
+      <div className="group flex items-center gap-4
+        rounded-2xl border border-[#D9EDF5]
+        bg-white/85 p-4 shadow-[0_4px_15px_rgba(16,44,82,0.04)]
+        transition-all duration-300
+        hover:-translate-y-1 hover:border-[#13B9D5]
+        hover:shadow-[0_8px_22px_rgba(16,44,82,0.09)]
+        sm:flex-col sm:gap-3 sm:p-5 sm:text-center
+        md:p-6">
+
+        <div className="flex h-12 w-12 shrink-0
+          items-center justify-center rounded-2xl
+          bg-[#E5F8FC] text-[#078D9B]
+          transition-transform duration-300
+          group-hover:scale-110 sm:h-14 sm:w-14">
+
+          <Heart className="h-6 w-6" />
+
+        </div>
+
+        <div>
+          <h3 className="text-sm font-extrabold
+            text-[#102C52] md:text-base">
+            Comfort Meets Style
+          </h3>
+
+          <p className="mt-1 text-[11px] leading-relaxed
+            text-[#60758B] sm:text-xs">
+            Find frames designed to complement
+            your everyday look and comfort.
+          </p>
+        </div>
+
+      </div>
+
+      {/* CARD 3 */}
+      <div className="group flex items-center gap-4
+        rounded-2xl border border-[#D9EDF5]
+        bg-white/85 p-4 shadow-[0_4px_15px_rgba(16,44,82,0.04)]
+        transition-all duration-300
+        hover:-translate-y-1 hover:border-[#13B9D5]
+        hover:shadow-[0_8px_22px_rgba(16,44,82,0.09)]
+        sm:flex-col sm:gap-3 sm:p-5 sm:text-center
+        md:p-6">
+
+        <div className="flex h-12 w-12 shrink-0
+          items-center justify-center rounded-2xl
+          bg-[#E5F8FC] text-[#078D9B]
+          transition-transform duration-300
+          group-hover:scale-110 sm:h-14 sm:w-14">
+
+          <MessageCircle className="h-6 w-6" />
+
+        </div>
+
+        <div>
+          <h3 className="text-sm font-extrabold
+            text-[#102C52] md:text-base">
+            Easy Ordering
+          </h3>
+
+          <p className="mt-1 text-[11px] leading-relaxed
+            text-[#60758B] sm:text-xs">
+            Connect with us directly through WhatsApp
+            for a simple ordering experience.
+          </p>
+        </div>
+
+      </div>
+
+    </div>
+
+  </Container>
+</section>
 
 {/* GOOGLE REVIEW SECTION */}
 <section className="relative overflow-hidden bg-gradient-to-br
@@ -1085,6 +1249,59 @@ export default function Home() {
 
   </div>
 </section>
+
+{/* INSTAGRAM FOLLOW BUTTON */}
+<div className="flex justify-center bg-[#F2F9FF] px-4 pb-8">
+
+  <a
+    href="https://www.instagram.com/visiglasses.india?avpt=MTYzcXIyMTI5a2V6aA=="
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Follow Visiglasses on Instagram"
+    className="group relative inline-flex items-center gap-3
+      overflow-hidden rounded-2xl border border-[#BCEAF3]
+      bg-gradient-to-r from-[#102C52] via-[#075B82]
+      to-[#078D9B] px-6 py-3.5 text-white
+      shadow-[0_8px_22px_rgba(7,89,130,0.20)]
+      transition-all duration-300
+      hover:-translate-y-1 hover:shadow-[0_12px_28px_rgba(7,89,130,0.30)]
+      active:scale-95 sm:px-8 sm:py-4">
+
+    {/* <span className="flex h-10 w-10 items-center
+      justify-center rounded-xl border border-white/25
+      bg-white/15 backdrop-blur-sm
+      transition-transform duration-300
+      group-hover:rotate-[-8deg]">
+
+    </span> */}
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-9 w-9"
+    >
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none" />
+    </svg>
+    <span className="flex flex-col items-start">
+      <span className="text-sm font-extrabold tracking-wide">
+        Follow Us on Instagram
+      </span>
+      <span className="mt-0.5 text-[10px] font-medium
+        text-white/75">
+        Explore our latest styles & collections
+      </span>
+    </span>
+
+    
+  </a>
+
+</div>
 
       {/* PWA INSTALL */}
       {deferredPrompt && !isInstalled && (
