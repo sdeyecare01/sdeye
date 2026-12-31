@@ -1,3 +1,4 @@
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -39,8 +40,17 @@ with engine.begin() as connection:
 
 
 # Create FastAPI application.
-app = FastAPI(title="Visiglasses API")
+# app = FastAPI(title="Visiglasses API")
+IS_PRODUCTION = (
+    os.getenv("ENVIRONMENT", "").lower() == "production"
+)
 
+app = FastAPI(
+    title="Visiglasses API",
+    docs_url=None if IS_PRODUCTION else "/docs",
+    redoc_url=None if IS_PRODUCTION else "/redoc",
+    openapi_url=None if IS_PRODUCTION else "/openapi.json",
+)
 
 # Rate limiting.
 limiter = Limiter(key_func=get_remote_address)
