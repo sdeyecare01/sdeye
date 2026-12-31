@@ -569,27 +569,45 @@ export default function Products() {
               />
             </button>
 
-            <div className="relative flex-1 min-w-0 md:max-w-sm">
-              <img
-                src="/search.png"
-                alt="Search"
-                className="absolute right-5 top-1/2 h-8 w-8 -translate-y-1/2 object-contain"
-              />
-              <input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder={
-                  isContactLensMode
-                    ? "Search lenses, colours, powers..."
-                    : productTypeFilter === "accessory"
-                    ? "Search accessories, brands..."
-                    : "Search glasses, brands, shapes..."
-                }
-                className="w-full rounded-xl border border-border bg-white py-3 pl-5 pr-12 text-sm text-brand-navy outline-none focus:border-brand-teal"
-              />
+<div className="relative flex-1 min-w-0 md:max-w-sm">
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 1536 1024"
+    className="absolute right-5 top-1/2 h-8 w-8 -translate-y-1/2 object-contain"
+    fill="none"
+  >
+    <circle
+      cx="680"
+      cy="445"
+      r="285"
+      stroke="#01162D"
+      strokeWidth="80"
+    />
 
-              
-            </div>
+    <line
+      x1="895"
+      y1="660"
+      x2="1090"
+      y2="855"
+      stroke="#01162D"
+      strokeWidth="80"
+      strokeLinecap="round"
+    />
+  </svg>
+
+  <input
+    value={search}
+    onChange={(e) => setSearch(e.target.value)}
+    placeholder={
+      isContactLensMode
+        ? "Search lenses, colours, powers..."
+        : productTypeFilter === "accessory"
+        ? "Search accessories, brands..."
+        : "Search glasses, brands, shapes..."
+    }
+    className="w-full rounded-xl border border-border bg-white py-3 pl-5 pr-12 text-sm text-brand-navy outline-none focus:border-brand-teal"
+  />
+</div>
           </div>
 
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
