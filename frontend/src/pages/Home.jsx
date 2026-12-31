@@ -1028,6 +1028,64 @@ export default function Home() {
         </Container>
       </section>
 
+{/* GOOGLE REVIEW SECTION */}
+<section className="relative overflow-hidden bg-gradient-to-br
+  from-[#F2F9FF] via-[#EAF8FF] to-[#DDF5FC]
+  px-4 py-10 sm:py-12 md:py-16">
+
+  <div className="relative mx-auto flex max-w-7xl
+    flex-col items-center text-center">
+
+    {/* Heading */}
+    <p className="mb-2 text-[10px] font-bold uppercase
+      tracking-[0.22em] text-[#078D9B]
+      sm:text-xs">
+      Your feedback matters
+    </p>
+
+    <h2 className="text-2xl font-extrabold tracking-tight
+      text-[#102C52] sm:text-3xl md:text-4xl">
+      Review Us
+    </h2>
+
+    <p className="mt-2 max-w-sm text-xs leading-relaxed
+      text-[#60758B] sm:text-sm">
+      Enjoyed shopping with Visiglasses?
+      Share your experience with us.
+    </p>
+
+    {/* Google Review Stars */}
+    <a
+      href="https://g.page/r/CfpwMqbLUnciEBM/review"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Rate Visiglasses on Google"
+      className="mt-5 flex items-center justify-center
+        gap-2 rounded-2xl border border-[#D3EBF4]
+        bg-white/75 px-5 py-3 shadow-sm
+        backdrop-blur-sm transition-all duration-300
+        hover:-translate-y-1 hover:border-[#13B9D5]
+        hover:shadow-md sm:gap-3 sm:px-7 sm:py-4
+        md:gap-4 md:px-9 md:py-5"
+    >
+      {[1, 2, 3, 4, 5].map((star) => (
+        <span
+          key={star}
+          className="text-[35px] leading-none text-[#D5A928]
+            transition-transform duration-200
+            hover:scale-110 sm:text-5xl md:text-6xl"
+        >
+          ☆
+        </span>
+      ))}
+    </a>
+
+    
+    
+
+  </div>
+</section>
+
       {/* PWA INSTALL */}
       {deferredPrompt && !isInstalled && (
         <div className="fixed bottom-24 left-1/2 z-[60]
