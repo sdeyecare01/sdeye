@@ -4,13 +4,13 @@ import { Link, useNavigate } from "react-router-dom";
 const categories = [
   {
     name: "Eyeglasses",
-    image: "/eyeglasses.svg",
+    image: "/eyeglasses.png",
     color: "from-[#13B9D5] to-[#0876B9]",
     path: "/products?category=Eyeglasses",
   },
   {
     name: "Sunglasses",
-    image: "/sunglasses.svg",
+    image: "/sunglasses.png",
     color: "from-[#078D9B] to-[#13B9D5]",
     path: "/products?category=Sunglasses",
   },

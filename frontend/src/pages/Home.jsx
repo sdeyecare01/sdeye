@@ -362,7 +362,7 @@ export default function Home() {
 <img
   src="/sunglasses.svg"
   alt="Sunglasses"
-  className="h-5 w-12 object-contain md:h-7 md:w-7"
+  className="h-5 w-12 object-contain md:h-7 md:w-16"
 />
 
           <span className="text-center text-[9px]
