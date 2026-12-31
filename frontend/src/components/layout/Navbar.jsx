@@ -4,12 +4,12 @@ import { Link, useLocation } from "react-router-dom";
 import { getCart } from "../../utils/cart";
 
 const navigation = [
-  { label: "Home", path: "/", image: "/home.png" },
+  { label: "Home", path: "/", image: "/home.svg" },
   { label: "Eyeglasses", path: "/products?category=Eyeglasses", image: "/eyeglasses.png" },
   { label: "Sunglasses", path: "/products?category=Sunglasses", image: "/sunglasses.png" },
   { label: "Kids", path: "/products?category=Kids", image: "/kids.png" },
   { label: "Accessories", path: "/accessories", image: "/accessories.png" },
-  { label: "Contact Lenses", path: "/contact-lenses", image: "/contact-lens.png" },
+  { label: "Contact Lenses", path: "/contact-lenses", image: "/contact-lens.svg" },
 ];
 export default function Navbar() {
   const location = useLocation();

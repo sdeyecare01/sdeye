@@ -651,13 +651,25 @@ Please confirm lens options, final price and availability. I can share my prescr
       backdrop-blur-sm transition-all duration-200
       hover:scale-110 hover:bg-white active:scale-95"
   >
-    <img
-      src="/back.png"
-      alt="Back"
-      className="h-7 w-7 object-contain"
-    />
-  </button>
+    
 
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 1536 1024"
+            fill="none"
+            className="h-10 w-10"
+          >
+            <path
+              d="M 724 263 L 430 550 L 724 826 M 430 550 L 1104 550"
+              stroke="#06245F"
+              stroke-width="124"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+    
+  </button>
+          
   {/* SWIPEABLE PRODUCT IMAGES */}
   <div
     ref={galleryScrollRef}
@@ -926,7 +938,7 @@ Please confirm lens options, final price and availability. I can share my prescr
 
             {/* Lens customisation entry point */}
             {!isContactLens && !isAccessory && <button type="button" onClick={() => setShowLensModal(true)} className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[#CDE8E8] bg-gradient-to-r from-[#E8F8F7] to-[#F0FAFB] p-4 text-left transition hover:border-brand-teal">
-              <div><p className="font-bold text-[#173747]">Need Prescription Lenses?</p><p className="mt-1 text-xs leading-relaxed text-slate-600">Add your power, blue-light or anti-glare lenses and get it customised for you.</p><span className="mt-3 inline-flex rounded-full bg-brand-teal px-4 py-2 text-xs font-bold text-white">Choose Lens <span className="ml-2">→</span></span></div>
+              <div><p className="font-bold text-[#173747]">Need Prescription Lenses?</p><p className="mt-1 text-xs leading-relaxed text-slate-600">Add your power, blue-light or anti-glare lenses and get it customised for you.</p><span className="mt-3 inline-flex rounded-full bg-brand-teal px-4 py-2 text-xs font-bold text-white">Choose Lens </span></div>
               {/* <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-white text-4xl">👓</div> */}
             </button>}
 
@@ -1181,7 +1193,7 @@ Please confirm lens options, final price and availability. I can share my prescr
           <label className="mb-2 block text-sm font-bold">Additional notes (optional)</label><textarea value={lensForm.notes} onChange={(e) => updateLensForm("notes", e.target.value)} rows={2} placeholder="Any specific requirements or questions?" className="mb-4 w-full resize-none rounded-xl border border-slate-200 p-3 text-sm outline-none focus:border-brand-teal" />
 
           <div className="rounded-xl bg-[#F0F8F9] p-3 text-xs leading-relaxed text-slate-600">Your lens request will be sent to Visiglasses on WhatsApp. We will verify your prescription, confirm lens availability and share the final price before proceeding.</div>
-          <button type="button" onClick={handleLensWhatsAppOrder} className="mt-4 w-full rounded-full bg-brand-teal py-3.5 text-sm font-bold text-white shadow-md">Continue to WhatsApp →</button>
+          <button type="button" onClick={handleLensWhatsAppOrder} className="mt-4 w-full rounded-full bg-brand-teal py-3.5 text-sm font-bold text-white shadow-md">Continue to WhatsApp </button>
         </div>
       </div>}
     </section>

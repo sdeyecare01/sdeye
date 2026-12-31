@@ -117,7 +117,7 @@ export default function Accessories() {
                 }
                 className="mt-5 rounded-full bg-gradient-to-r from-[#13B8D5] to-[#075BA9] px-6 py-3 text-sm font-bold text-white shadow-md transition hover:-translate-y-0.5 hover:shadow-lg"
               >
-                Shop All Accessories →
+                Shop All Accessories 
               </button>
             </div>
 
@@ -159,7 +159,7 @@ export default function Accessories() {
               }
               className="text-xs font-bold text-[#078D9B] transition hover:text-[#102C52] md:text-sm"
             >
-              View All Products →
+              View All Products 
             </button>
           </div>
 
@@ -246,7 +246,7 @@ export default function Accessories() {
                       </span>
 
                       <span className="mt-2 block text-[10px] font-bold text-[#078D9B] transition group-hover:translate-x-1 md:text-xs">
-                        Explore →
+                        Explore 
                       </span>
 
                     </span>
@@ -321,7 +321,7 @@ export default function Accessories() {
                   onClick={() => navigate("/products?product_type=accessory")}
                   className="text-xs font-bold text-[#078D9B] transition hover:text-[#102C52] md:text-sm"
                 >
-                  View All Accessories →
+                  View All Accessories 
                 </button>
               </div>
               <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 xl:grid-cols-4">

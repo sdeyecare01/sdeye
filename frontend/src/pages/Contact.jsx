@@ -100,7 +100,7 @@ export default function Contact() {
                 rel="noopener noreferrer"
                 className="inline-block self-start mt-7 bg-brand-navy hover:bg-brand-blue text-white px-7 py-3 rounded-full font-semibold transition"
               >
-                Send an Enquiry →
+                Send an Enquiry 
               </a>
             </div>
           </div>

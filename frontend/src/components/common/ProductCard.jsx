@@ -227,7 +227,7 @@ export default function ProductCard({ product }) {
           )}
 
           <div className="flex items-center gap-1 pt-1 text-xs font-bold text-brand-teal transition-colors group-hover:text-brand-blue">
-            {isAccessory ? "View Accessory" : "View Details"} <span className="transition-transform group-hover:translate-x-1">→</span>
+            {isAccessory ? "View Accessory" : "View Details"} 
           </div>
         </div>
       </Link>

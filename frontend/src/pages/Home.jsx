@@ -31,7 +31,7 @@ const categories = [
   },
   {
     name: "Contact Lens",
-    image: "/contact-lens.png",
+    image: "/contact-lens.svg",
     color: "from-[#3979C9] to-[#075BA9]",
     path: "/contact-lenses",
   },
@@ -627,9 +627,9 @@ export default function Home() {
                 <div className="grid grid-cols-3 gap-3">
 
                 {[
-                  { name: "Men", image: "/men.png" },
-                  { name: "Women", image: "/women.png" },
-                  { name: "Kids", image: "/kid.png" },
+                  { name: "Men", image: "/men.svg" },
+                  { name: "Women", image: "/women.svg" },
+                  { name: "Kids", image: "/kid.svg" },
                 ].map((item) => (
                   <button
                     key={item.name}
@@ -959,7 +959,7 @@ export default function Home() {
                 md:text-sm"
             >
               View All 
-              {/* <span>→</span> */}
+              
             </button>
           </div>
 

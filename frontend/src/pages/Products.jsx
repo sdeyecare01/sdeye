@@ -577,11 +577,22 @@ export default function Products() {
               aria-label="Go back"
               className="flex shrink-0 items-center justify-center transition hover:scale-110"
             >
-              <img
-                src="/back.png"
-                alt="Back"
-                className="h-10 w-10 object-contain"
-              />
+          
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 1536 1024"
+            fill="none"
+            className="h-10 w-10"
+          >
+            <path
+              d="M 724 263 L 430 550 L 724 826 M 430 550 L 1104 550"
+              stroke="#06245F"
+              stroke-width="124"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+
             </button>
 
 <div className="relative flex-1 min-w-0 md:max-w-sm">

@@ -16,7 +16,7 @@ const categories = [
   },
   {
     name: "Contact Lens",
-    image: "/contact-lens.png",
+    image: "/contact-lens.svg",
     color: "from-[#3979C9] to-[#075BA9]",
     path: "/contact-lenses",
   },
@@ -199,7 +199,7 @@ export default function About() {
                 transition-all duration-300 hover:shadow-soft
                 hover:-translate-y-0.5"
             >
-              Explore Collection →
+              Explore Collection 
             </Link>
 
           </section>

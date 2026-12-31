@@ -128,19 +128,34 @@ export default function Cart() {
            
 
         <div className="flex items-center gap-5 mb-8">
+          
+
           <div>
             <button
-            onClick={() => navigate(-1)}
-            aria-label="Go back"
-            className="flex shrink-0 items-center justify-center transition hover:scale-110"
+              onClick={() => navigate(-1)}
+              aria-label="Go back"
+              className="flex shrink-0 items-center justify-center transition hover:scale-110"
+            >
+
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 1536 1024"
+            fill="none"
+            className="h-10 w-10"
           >
-            <img
-              src="/back.png"
-              alt="Back"
-              className="h-10 w-10 object-contain"
+            <path
+              d="M 724 263 L 430 550 L 724 826 M 430 550 L 1104 550"
+              stroke="#06245F"
+              stroke-width="124"
+              stroke-linecap="round"
+              stroke-linejoin="round"
             />
-          </button>
+          </svg>
+
+
+            </button>
           </div>
+
           <div>
             <h1 className="text-2xl font-bold text-brand-navy">Your Shopping Cart</h1>
             <p className="text-text-secondary ">
