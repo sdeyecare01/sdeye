@@ -468,7 +468,7 @@ export default function Home() {
                 font-bold text-[#078D9B] hover:text-[#075BA9]
                 md:text-sm"
             >
-              View All <span>→</span>
+              View All 
             </button>
           </div>
 
@@ -514,7 +514,7 @@ export default function Home() {
                   shadow-sm transition group-hover:bg-[#DDF7FF]
                   sm:px-3 sm:text-[10px] md:px-4 md:py-2
                   md:text-xs">
-                  Shop Now <span>→</span>
+                  Shop Now 
                 </span>
               </div>
             </button>
@@ -558,7 +558,7 @@ export default function Home() {
                   shadow-sm transition group-hover:bg-[#DDF7FF]
                   sm:px-3 sm:text-[10px] md:px-4 md:py-2
                   md:text-xs">
-                  Shop Now <span>→</span>
+                  Shop Now 
                 </span>
               </div>
             </button>
@@ -730,7 +730,7 @@ export default function Home() {
                     hover:border-brand-teal
                     hover:bg-surface-soft"
                 >
-                  View All Collection →
+                  View All Collection 
                 </button>
 
               </div>
@@ -760,7 +760,7 @@ export default function Home() {
         onClick={() => navigate("/contact-lenses")}
         className="text-xs font-bold text-[#078D9B] transition hover:text-[#102C52] md:text-sm"
       >
-        Explore All →
+        Explore All 
       </button>
     </div>
 
@@ -782,7 +782,7 @@ export default function Home() {
             Power Lenses
           </span>
           <span className="mt-2 block text-xs font-semibold text-[#087E89] transition-transform group-hover:translate-x-1 md:text-sm">
-            Explore →
+            Explore 
           </span>
         </span>
       </button>
@@ -803,7 +803,7 @@ export default function Home() {
             Colour Lenses
           </span>
           <span className="mt-2 block text-xs font-semibold text-[#087E89] transition-transform group-hover:translate-x-1 md:text-sm">
-            Explore →
+            Explore 
           </span>
         </span>
       </button>
@@ -829,7 +829,7 @@ export default function Home() {
                 onClick={() => navigate("/accessories")}
                 className="text-xs font-bold text-[#078D9B] transition hover:text-[#102C52] md:text-sm"
               >
-                View All →
+                View All 
               </button>
             </div>
 
@@ -852,7 +852,7 @@ export default function Home() {
                       {item.name}
                     </span>
                     <span className="mt-2 block text-xs font-semibold text-[#078D9B]">
-                      Explore →
+                      Explore 
                     </span>
                   </span>
                   {/* <span className="flex h-22 w-22 shrink-0 items-center
@@ -958,7 +958,8 @@ export default function Home() {
                 font-bold text-[#078D9B] hover:text-[#075BA9]
                 md:text-sm"
             >
-              View All <span>→</span>
+              View All 
+              {/* <span>→</span> */}
             </button>
           </div>
 
@@ -988,7 +989,7 @@ export default function Home() {
                 onClick={() => navigate("/products")}
                 className="mt-4 text-brand-teal font-semibold"
               >
-                Browse Products →
+                Browse Products 
               </button>
             </div>
           )}
@@ -1193,8 +1194,7 @@ export default function Home() {
 </section>
 
 {/* GOOGLE REVIEW SECTION */}
-<section className="relative overflow-hidden bg-gradient-to-br
-  from-[#F2F9FF] via-[#EAF8FF] to-[#DDF5FC]
+<section className="relative overflow-hidden 
   px-4 py-10 sm:py-12 md:py-16">
 
   <div className="relative mx-auto flex max-w-7xl
