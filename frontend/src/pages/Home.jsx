@@ -19,13 +19,13 @@ import API from "../services/api";
 const categories = [
   {
     name: "Eyeglasses",
-    image: "/eyeglasses.png",
+    image: "/eyeglasses.svg",
     color: "from-[#13B9D5] to-[#0876B9]",
     path: "/products?category=Eyeglasses",
   },
   {
     name: "Sunglasses",
-    image: "/sunglasses.png",
+    image: "/sunglasses.svg",
     color: "from-[#078D9B] to-[#13B9D5]",
     path: "/products?category=Sunglasses",
   },
@@ -37,7 +37,7 @@ const categories = [
   },
   {
     name: "Kids",
-    image: "/kids.png",
+    image: "/kids.svg",
     color: "from-[#18B98D] to-[#008765]",
     path: "/products?category=Kids",
   },

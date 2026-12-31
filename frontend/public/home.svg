@@ -1,14 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 700" width="800" height="700">
+  <g fill="none" stroke="#008996" stroke-width="44" stroke-linecap="round" stroke-linejoin="round">
+    
+    <path d="M 222 332 L 400 176 L 578 332" />
 
-<svg
-  xmlns="http://www.w3.org/2000/svg"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="#078D9B"
-  strokeWidth="2.2"
-  strokeLinecap="round"
-  strokeLinejoin="round"
-  className="h-5 w-5"
->
-  <path d="M3.5 10.8 10.8 4a1.7 1.7 0 0 1 2.4 0l7.3 6.8a1.5 1.5 0 0 1-1 2.6h-.3v6.1a1.5 1.5 0 0 1-1.5 1.5h-11a1.5 1.5 0 0 1-1.5-1.5v-6.1h-.3a1.5 1.5 0 0 1-1-2.6Z" />
-  <path d="M9 21v-5.5a3 3 0 0 1 6 0V21" />
+    
+    <path d="
+      M 262 332
+      L 262 478
+      C 262 508 282 528 312 528
+      L 488 528
+      C 518 528 538 508 538 478
+      L 538 332
+    " />
+
+    
+    <path d="
+      M 350 528
+      L 350 434
+      C 350 404 370 384 400 384
+      C 430 384 450 404 450 434
+      L 450 528
+    " />
+  </g>
 </svg>
